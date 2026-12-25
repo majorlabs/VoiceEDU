@@ -44,7 +44,7 @@ A good tutor knows this. They ask, they listen, and they explain it another way 
 
 1. **It starts with your own notes.** You learn what your teacher taught you, in the words you wrote down.
 2. **It finds the big ideas.** Each topic on the page gets a short summary, so you know what you are about to go over.
-3. **It asks, and you explain.** Five questions, spoken like a tutor would. Some ask what you remember. Others ask you to use the idea somewhere new.
+3. **It asks, and you explain.** Up to five questions, spoken like a tutor would. Some ask what you remember. Others ask you to use the idea somewhere new.
 4. **It helps when you are stuck.** Tap **Give me a hint** for a nudge, or **I don't know** and it teaches you the answer with a simple example.
 5. **It explains what you missed.** You hear why, using your own notes.
 6. **It comes back to the hard parts.** The next round spends more time on the topics you found difficult.
@@ -60,15 +60,19 @@ Your notes can be in one language and your tutor in another. Pick the one you th
 
 Seven Sarvam products work together in every part of the lesson. Each one does the job it is best at.
 
-| What the student does | What answers | How it is used |
-|---|---|---|
-| Takes a photo | **Document AI** | Reads handwritten and printed pages |
-| Picks another language | **Mayura** | Puts the notes into the language the student thinks in |
-| Starts learning | **Sarvam 105B** | Finds the topics, writes the questions, gives hints and explains |
-| Listens | **Bulbul** | Speaks every question, hint and explanation |
-| Answers out loud | **Saaras** | Turns the spoken answer into words the student can check |
-| Gets an answer marked | **Sarvam Prism** | Decides if the idea is right, and says how sure it is |
-| Asks for another reading | **Token Factory** | Reads the photo again with a vision model |
+| What the student does | Sarvam product | How we use it | See the code |
+|---|---|---|---|
+| Takes a photo | **Document AI** | Reads handwritten and printed pages into text the student can fix | [`parse`](app/api/parse/route.ts) |
+| Picks another language | **Mayura** `mayura:v1` | Puts the notes into the language the student thinks in | [`translate`](app/api/translate/route.ts) |
+| Starts learning | **Sarvam 105B** `sarvam-105b` | Finds the topics and writes 8 questions from the notes | [`topics`](app/api/topics/route.ts), [`quiz`](app/api/quiz/route.ts) |
+| Gets a fair question | **Sarvam Prism** `sarvam-prism` | Checks all 8 questions against the notes, so the student gets the best 5 | [`quiz`](app/api/quiz/route.ts) |
+| Listens | **Bulbul** `bulbul:v4-flash` | Speaks every question, hint and explanation | [`speak`](app/api/speak/route.ts) |
+| Answers out loud | **Saaras** `saaras:v4` | Turns the spoken answer into words the student can check | [`listen`](app/api/listen/route.ts) |
+| Gets an answer marked | **Sarvam Prism** `sarvam-prism` | Decides if the idea is right, and says how sure it is | [`mark`](app/api/mark/route.ts) |
+| Gets stuck or misses one | **Sarvam 105B** `sarvam-105b` | Gives a hint, teaches the answer or explains the mistake | [`hint`](app/api/hint/route.ts), [`teach`](app/api/teach/route.ts), [`explain`](app/api/explain/route.ts) |
+| Asks for another reading | **Token Factory** `gemma4` | Reads the photo again with a vision model | [`backupread`](app/api/backupread/route.ts) |
+
+**How Prism keeps the questions fair.** Before a question reaches the student, Prism answers five things about it: is the answer in the notes, does the question give it away, is the answer right word for word, could another answer fit, and is it only yes or no?
 
 Every question, mark and explanation is made live from the student's own page.
 
@@ -80,8 +84,8 @@ Checked on 25 December 2026 with live Sarvam calls, using typed test pages and a
 |---|---|
 | Spoken answers heard correctly, across 11 languages | **33 of 33** |
 | Right and wrong answers marked correctly, across 11 languages | **66 of 66** |
-| Rounds of questions written from start to finish | **20 of 20** |
-| Questions that ask about one clear idea | **96 of 100** |
+| Rounds of questions written from start to finish | **96 of 96** |
+| Questions read one by one and found right | **60 of 60** |
 | Smoothness on a slowed down phone screen | **60 frames a second** |
 
 The full list is in [What we tested](docs/TESTS.md).
@@ -95,7 +99,9 @@ Your notebooks, scores and streak are kept on your own device. Photos and answer
 ```
 Photo  →  Document AI  →  your notes  →  Mayura, if you pick another language
                               ↓
-                         Sarvam 105B  →  topics and questions
+                         Sarvam 105B  →  topics and 8 questions
+                              ↓
+                       Sarvam Prism  →  the best 5
                               ↓
         Bulbul asks  →  you answer  →  Saaras listens  →  Prism marks
                               ↓
