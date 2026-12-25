@@ -9,7 +9,7 @@
 | Sarvam calls | The `sarvamai` npm package, or `fetch` to the REST API, only inside API routes | The key never reaches the browser |
 | Recording | Browser MediaRecorder, WebM audio, 30 seconds max | Saaras REST takes up to 30 seconds per clip |
 | Storage | Browser localStorage | No database or sign in to build; caches parsed notes and audio so replays cost no credits |
-| Sample data | One real photo of handwritten notes in `public/samples`, with the text Document AI read from it in `lib/samples.ts`. Other languages start from the same page, translated by Mayura | Anyone can try a quiz in one minute |
+| Sample data | Two real pages of handwritten notes in `public/samples` (English and Hindi), with the text Document AI read from them in `lib/samples.ts`. Other languages start from the English page, translated by Mayura | Anyone can try a quiz in one minute |
 
 ## Components
 
@@ -22,7 +22,7 @@ app/
   api/parse/route.ts     Document AI Parse
   api/backupread/route.ts Token Factory vision model
   api/topics/route.ts    Sarvam 105B topic split
-  api/quiz/route.ts      Sarvam 105B questions
+  api/quiz/route.ts      Sarvam 105B questions, checked by Sarvam Prism
   api/speak/route.ts     Bulbul text to speech
   api/listen/route.ts    Saaras speech to text
   api/mark/route.ts      Sarvam Prism
@@ -104,6 +104,7 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 * Product: Sarvam 105B, model `sarvam-105b`, strict JSON, `reasoning_effort` low.
 * Prompt: stay inside the notes; write 5 questions across all topics; at least 2 must ask the student to apply the idea to a new example; write in the chosen language; prefer weak topics when a list is given.
 * Returns: `{ "questions": [ { "id": string, "topic": string, "kind": "recall" | "apply", "question": string, "model_answer": string } ] }`
+* Sarvam Prism then scores each question from 0 to 1 on whether the notes back its answer. Anything under 0.5 is replaced, with up to 3 rounds of writing.
 
 ### 4. Speak the question: `/api/speak`
 
@@ -173,7 +174,7 @@ Photo
        -> /api/backupread (Token Factory) if text is weak
   -> /api/translate (Mayura) if notes language differs from the chosen language
   -> /api/topics (105B) -> topics
-  -> /api/quiz (105B) -> 5 questions with model answers
+  -> /api/quiz (105B) -> 5 questions with model answers, each checked against the notes (Prism)
   -> for each question:
        /api/speak (Bulbul) -> question audio
        mic -> /api/listen (Saaras) -> transcript   or   Type my answer

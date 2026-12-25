@@ -11,7 +11,7 @@ import { ApiError, callApi, postJson } from "@/lib/api";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { unlockSound } from "@/lib/player";
 import { loadPhoto, removePhoto } from "@/lib/photoStore";
-import { SAMPLE_CREDIT } from "@/lib/samples";
+import { sampleCredit } from "@/lib/samples";
 import { removeNotebook, studyFrom, type Notebook } from "@/lib/storage";
 import { useHere } from "@/lib/useHere";
 import type {
@@ -169,6 +169,7 @@ function Checking({ notebook, update }: Props) {
   const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { text, language, topics, id, talkIn } = notebook;
+  const credit = sampleCredit(notebook);
   const topicLanguage = studyFrom(notebook).language;
   const topicList = useRef<HTMLElement>(null);
 
@@ -287,15 +288,15 @@ function Checking({ notebook, update }: Props) {
             >
               Lots of wrong words? Try the backup reader
             </button>
-            {notebook.sample && (
+            {credit && (
               <p className="text-sm text-muted">
                 <a
-                  href={SAMPLE_CREDIT.link}
+                  href={credit.link}
                   target="_blank"
                   rel="noreferrer"
                   className="underline underline-offset-4 hover:text-fg"
                 >
-                  {SAMPLE_CREDIT.text}
+                  {credit.text}
                 </a>
               </p>
             )}

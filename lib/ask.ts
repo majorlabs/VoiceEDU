@@ -1,4 +1,5 @@
 import "server-only";
+import { TRANSLATION } from "./notesText";
 import { sarvam } from "./sarvam";
 
 export const MAX_NOTES = 20_000;
@@ -6,7 +7,7 @@ export const MAX_NOTES = 20_000;
 export const MAX_STUDY = 50_000;
 
 const TWO_LANGUAGES = `
-The notes can come twice: first as the student wrote them, then as a machine translation. That is one set of notes, so use each fact once. Take the meaning from the original and write it in the given language. The machine translation often picks the wrong word for a name, so check each one: in notes about planets, Mercury is the planet, never the metal. In Hindi that is बुध, not पारा, in Tamil புதன், not பாதரசம், and in Punjabi ਬੁੱਧ, not ਪਾਰਾ. Use the name that schools use in the given language.`;
+The notes come twice: first as the student wrote them, then, after ${TRANSLATION}, as a machine translation. That is one set of notes, so use each fact once. Take the meaning from the original and write it in the given language. The machine translation often picks the wrong word for a name, so check each one: in notes about planets, Mercury is the planet, never the metal. In Hindi that is बुध, not पारा, in Tamil புதன், not பாதரசம், and in Punjabi ਬੁੱਧ, not ਪਾਰਾ. Use the name that schools use in the given language.`;
 
 export type Task = { name: string; system: string; schema: Record<string, unknown>; maxTokens: number };
 
@@ -20,11 +21,13 @@ export async function askSarvam<T>(
   input: Record<string, unknown>,
   isValid: (reply: T) => boolean,
 ): Promise<T> {
+  const translated = typeof input.notes === "string" && input.notes.includes(TRANSLATION);
+  const system = translated ? task.system + TWO_LANGUAGES : task.system;
   for (let attempt = 0; attempt < 3; attempt++) {
     const response = await sarvam().chat.completionsV2({
       model: "sarvam-105b",
       messages: [
-        { role: "system", content: task.system + TWO_LANGUAGES },
+        { role: "system", content: system },
         { role: "user", content: JSON.stringify(input) },
       ],
       // Thinking tokens count toward max_tokens and can leave the reply empty, so thinking is off.

@@ -139,7 +139,9 @@ To put your own copy online, import the repo into [Vercel](https://vercel.com/ne
 
 ## Sample notes
 
-No notes near you? Tap **Try a sample** and start with a real page about Mercury and Venus. The photo is from [GNHK: A Dataset for English Handwriting in the Wild](https://goodnotes.com/gnhk) by Alex W. C. Lee, Jonathan Chung and Marco Lee, shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We made it smaller.
+No notes near you? Tap **Try a sample** and start with a real page of handwriting. English opens notes about Mercury and Venus, and Hindi opens notes about the C language.
+
+The English photo is from [GNHK: A Dataset for English Handwriting in the Wild](https://goodnotes.com/gnhk) by Alex W. C. Lee, Jonathan Chung and Marco Lee, shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Hindi page is from the [In-house Bilingual Dataset](https://doi.org/10.5281/zenodo.12154497) by Naresh Purohit, shared under the same licence. We made both smaller.
 
 ## Read more
 

@@ -1,6 +1,9 @@
 // A row, a divider such as | --- |, then more rows. The divider tells a table from bars in maths, such as |x|.
 const TABLE = /^[ \t]*\|.*\|[ \t]*\n[ \t]*\|[ :|-]*-[ :|-]*\|[ \t]*(?:\n[ \t]*\|.*\|[ \t]*)*$/gm;
 
+/** Stands between the student's own notes and their translation. */
+export const TRANSLATION = "[machine translation]";
+
 /** Turns model output into plain text a student can read and edit: no Markdown signs and no table code. */
 export function toPlainText(text: string): string {
   return (

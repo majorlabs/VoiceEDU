@@ -1,4 +1,5 @@
 import type { LanguageCode } from "./languages";
+import { TRANSLATION } from "./notesText";
 import type { Question, Topic } from "./types";
 
 export type MarkedAnswer = {
@@ -32,7 +33,7 @@ export type Notebook = {
 /** The notes and language that questions are written from. A translation keeps the original beside it, to settle any wrong word. */
 export function studyFrom({ text, language, talkIn, translated }: Notebook): { notes: string; language: LanguageCode } {
   return talkIn && translated
-    ? { notes: `${text}\n\n${translated}`, language: talkIn }
+    ? { notes: `${text}\n\n${TRANSLATION}\n\n${translated}`, language: talkIn }
     : { notes: text ?? "", language };
 }
 
