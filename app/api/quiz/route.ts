@@ -1,0 +1,42 @@
+import { askSarvam, MAX_NOTES, readJson, textField } from "@/lib/ask";
+import { isLanguageCode, languageName } from "@/lib/languages";
+import { QUESTION_COUNT, quizTask } from "@/lib/prompts/quiz";
+import { badRequest, sarvamFailure } from "@/lib/sarvam";
+import type { QuizResponse } from "@/lib/types";
+
+/** Writes 5 questions with Sarvam 105B. */
+export async function POST(request: Request) {
+  const body = await readJson(request);
+  const notes = textField(body.notes, MAX_NOTES);
+  const topics = textList(body.topics, 6);
+  if (!notes || !topics?.length) return badRequest("Find the topics in your notes first.");
+  if (!isLanguageCode(body.language)) return badRequest("Pick the language of your notes.");
+
+  try {
+    const { questions } = await askSarvam<QuizResponse>(
+      quizTask,
+      {
+        notes,
+        topics,
+        weak_topics: textList(body.weakTopics, 6) ?? [],
+        previous_questions: textList(body.previousQuestions, 10) ?? [],
+        language: languageName(body.language),
+      },
+      (reply) =>
+        Array.isArray(reply.questions) &&
+        reply.questions.length >= QUESTION_COUNT &&
+        reply.questions.every((item) => item.question && item.model_answer && topics.includes(item.topic)),
+    );
+    return Response.json({
+      questions: questions.slice(0, QUESTION_COUNT).map((item, index) => ({ ...item, id: `q${index + 1}` })),
+    } satisfies QuizResponse);
+  } catch (error) {
+    return sarvamFailure("quiz", error);
+  }
+}
+
+function textList(value: unknown, maxItems: number): string[] | null {
+  if (!Array.isArray(value) || value.length > maxItems) return null;
+  const items = value.map((item) => textField(item, 1000));
+  return items.includes(null) ? null : (items as string[]);
+}
