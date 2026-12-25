@@ -33,8 +33,9 @@ export function studyFrom({ text, language, talkIn, translated }: Notebook): { n
 }
 
 /** The screen a notebook opens on. */
-export function notebookPath({ id, questions, answers }: Notebook): string {
-  const page = questions.length === 0 ? "notes" : answers.length === questions.length ? "results" : "quiz";
+export function notebookPath({ id, topics, questions, answers }: Notebook): string {
+  // Changing the notes clears the topics, so that round is over and the notes come first again.
+  const page = topics.length === 0 || questions.length === 0 ? "notes" : answers.length === questions.length ? "results" : "quiz";
   return `/${page}?id=${encodeURIComponent(id)}`;
 }
 
@@ -42,7 +43,8 @@ const KEY = "voiceedu.notebooks";
 
 export function loadNotebooks(): Notebook[] {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]") as Notebook[];
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(saved) ? (saved as Notebook[]) : [];
   } catch {
     return [];
   }

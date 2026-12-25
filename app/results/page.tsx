@@ -9,6 +9,7 @@ import { Logo } from "@/components/Logo";
 import { NotebookScreen } from "@/components/NotebookScreen";
 import { Streak } from "@/components/Streak";
 import { postJson } from "@/lib/api";
+import { unlockSound } from "@/lib/player";
 import { notebookTitle, studyFrom, type Notebook } from "@/lib/storage";
 import type { QuizResponse } from "@/lib/types";
 
@@ -22,6 +23,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
   const [error, setError] = useState<string | null>(null);
   const { id, topics, questions, answers, lastScore } = notebook;
   const { notes, language } = studyFrom(notebook);
+  const notesPath = `/notes?id=${encodeURIComponent(id)}`;
   const quizPath = `/quiz?id=${encodeURIComponent(id)}`;
   const finished = questions.length > 0 && answers.length === questions.length;
 
@@ -43,6 +45,8 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
   const weakTopics = byTopic.filter(({ marks }) => marks.includes(false)).map(({ name }) => name);
 
   async function quizAgain() {
+    unlockSound();
+    if (topics.length === 0) return router.push(notesPath);
     setWriting(true);
     setError(null);
     try {
@@ -114,7 +118,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
       <main className="screen paper">
         <div className="mx-auto grid max-w-2xl wide:max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 wide:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section>
-            <h2 className="display text-3xl">What you know so far</h2>
+            {byTopic.length > 0 && <h2 className="display text-3xl">What you know so far</h2>}
             <ul className="mt-4 space-y-5">
               {byTopic.map(({ name, marks }) => {
                 const right = marks.filter(Boolean).length;
@@ -138,9 +142,14 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
                 );
               })}
             </ul>
-            <Link href="/" className="button button-line mt-8 w-full">
-              My notebooks
-            </Link>
+            <div className="mt-8 space-y-3">
+              <Link href={notesPath} className="button button-line w-full">
+                See my notes
+              </Link>
+              <Link href="/" className="button button-line w-full">
+                My notebooks
+              </Link>
+            </div>
           </section>
 
           <section>

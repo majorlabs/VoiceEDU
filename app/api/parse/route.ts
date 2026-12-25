@@ -65,9 +65,11 @@ export async function GET(request: NextRequest) {
     if (!("documents" in results) || !results.documents) {
       return badRequest("We could not read that photo. Please try again.", 502);
     }
+    const text = pageText(results.documents as ParsedDocument[]);
+    if (!text) return badRequest("We found no words in that photo. Try a brighter, flatter one.", 422);
     return Response.json({
       status: "done",
-      text: pageText(results.documents as ParsedDocument[]),
+      text,
       partial: status === "partially_completed",
     } satisfies ParseStatusResponse);
   } catch (error) {

@@ -9,6 +9,7 @@ import { Logo } from "@/components/Logo";
 import { NotebookScreen } from "@/components/NotebookScreen";
 import { callApi, postJson } from "@/lib/api";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { unlockSound } from "@/lib/player";
 import { loadPhoto, removePhoto } from "@/lib/photoStore";
 import { removeNotebook, studyFrom, type Notebook } from "@/lib/storage";
 import type {
@@ -160,6 +161,9 @@ function Checking({ notebook, update }: Props) {
     setWorking(null);
   }
 
+  const quizPath = `/quiz?id=${encodeURIComponent(id)}`;
+  const unfinished = topics.length > 0 && notebook.answers.length < notebook.questions.length;
+
   const findTopics = () =>
     run("Finding the topics", async () => {
       let { translated } = notebook;
@@ -175,15 +179,18 @@ function Checking({ notebook, update }: Props) {
       requestAnimationFrame(() => topicList.current?.scrollIntoView({ block: "start" }));
     });
 
-  const startQuiz = () =>
+  const startQuiz = () => {
+    unlockSound();
+    if (unfinished) return router.push(quizPath);
     run("Getting ready", async () => {
       const { questions } = await postJson<QuizResponse>("/api/quiz", {
         ...studyFrom(notebook),
         topics: topics.map((topic) => topic.name),
       });
-      update({ questions, answers: [] });
-      router.push(`/quiz?id=${encodeURIComponent(id)}`);
+      update({ questions, answers: [], lastScore: undefined });
+      router.push(quizPath);
     });
+  };
 
   const readPhotoAgain = () => {
     if (text && !window.confirm("Read the photo again? This replaces the words on this page.")) return;
@@ -295,7 +302,7 @@ function Checking({ notebook, update }: Props) {
                   disabled={!!working || !text?.trim()}
                   onClick={found ? startQuiz : findTopics}
                 >
-                  {working ?? (found ? "Start learning" : "Looks right")}
+                  {working ?? (unfinished ? "Keep going" : found ? "Start learning" : "Looks right")}
                   {!working && <Icon name="arrow" />}
                 </button>
               </div>

@@ -8,6 +8,7 @@ import { Icon } from "@/components/Icon";
 import { NotebookScreen } from "@/components/NotebookScreen";
 import { Waveform } from "@/components/Waveform";
 import { callApi, postJson } from "@/lib/api";
+import { getPlayer, unlockSound } from "@/lib/player";
 import { useRecorder } from "@/lib/recorder";
 import { fetchSpeech } from "@/lib/speech";
 import { studyFrom, type MarkedAnswer, type Notebook } from "@/lib/storage";
@@ -22,6 +23,8 @@ export default function QuizPage() {
   );
 }
 
+const NOT_HEARD = "We did not hear anything. Try again, or type your answer.";
+
 type Scene = { state: DustState; analyser: AnalyserNode | null };
 
 function Quiz({ notebook, onMarked }: { notebook: Notebook; onMarked: (answers: MarkedAnswer[]) => void }) {
@@ -30,7 +33,8 @@ function Quiz({ notebook, onMarked }: { notebook: Notebook; onMarked: (answers: 
   const [scene, setScene] = useState<Scene>({ state: "drift", analyser: null });
   const id = encodeURIComponent(notebook.id);
   const total = notebook.questions.length;
-  const elsewhere = total === 0 ? `/notes?id=${id}` : index >= total ? `/results?id=${id}` : null;
+  const elsewhere =
+    total === 0 || notebook.topics.length === 0 ? `/notes?id=${id}` : index >= total ? `/results?id=${id}` : null;
 
   useEffect(() => {
     if (elsewhere) router.replace(elsewhere);
@@ -78,7 +82,6 @@ function Round({
   const [error, setError] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
-  const player = useRef<HTMLAudioElement | null>(null);
   const audio = useRef(new Map<string, string>());
   const latest = useRef<string | null>(null);
   const openedAt = useRef(0);
@@ -86,7 +89,7 @@ function Round({
 
   const hush = useCallback(() => {
     latest.current = null;
-    player.current?.pause();
+    getPlayer().pause();
   }, []);
 
   const speak = useCallback(
@@ -101,15 +104,11 @@ function Round({
         }
         // Recording, moving on or a newer line makes this one out of date.
         if (latest.current !== text) return;
-        if (!player.current) {
-          player.current = new Audio();
-          player.current.onplaying = () => setSpeaking(true);
-          player.current.onpause = () => setSpeaking(false);
-        }
-        player.current.pause();
+        const player = getPlayer();
+        player.pause();
         setSpeaking(false);
-        player.current.src = url;
-        await player.current.play();
+        player.src = url;
+        await player.play();
       } catch (problem) {
         // Phones can block sound until a tap. The Hear it button covers that.
         const name = (problem as Error).name;
@@ -125,6 +124,9 @@ function Round({
     const urls = audio.current;
     openedAt.current = Date.now();
     here.current = true;
+    const player = getPlayer();
+    player.onplaying = () => setSpeaking(latest.current !== null);
+    player.onpause = () => setSpeaking(false);
     const timer = setTimeout(() => speak(question.question));
     return () => {
       clearTimeout(timer);
@@ -139,11 +141,12 @@ function Round({
     setBusy("listening");
     setError(null);
     try {
+      if (clip.size === 0) throw new Error(NOT_HEARD);
       const form = new FormData();
       form.set("audio", clip, "answer");
       form.set("language", language);
       const { transcript } = await callApi<ListenResponse>("/api/listen", { method: "POST", body: form });
-      if (!transcript.trim()) throw new Error("We did not hear anything. Try again, or type your answer.");
+      if (!transcript.trim()) throw new Error(NOT_HEARD);
       setAnswer(transcript);
       setAnswering(true);
     } catch (problem) {
@@ -173,6 +176,7 @@ function Round({
   const facts = { notes, language, question: question.question, modelAnswer: question.model_answer };
 
   async function giveHint() {
+    recorder.cancel();
     if (hint) return speak(hint);
     hush();
     setBusy("hinting");
@@ -190,6 +194,7 @@ function Round({
   }
 
   async function teachMe() {
+    recorder.cancel();
     hush();
     setError(null);
     const result: MarkedAnswer = { answer: "", correct: false, probability: 1, explanation: null, skipped: true };
@@ -236,7 +241,7 @@ function Round({
 
   return (
     // A right answer lights the whole screen. Everything else stays dark.
-    <div className={`screen flex flex-col ${marked?.correct ? "paper daylight" : "ink"}`}>
+    <div onClickCapture={unlockSound} className={`screen flex flex-col ${marked?.correct ? "paper daylight" : "ink"}`}>
       <header className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 pt-4 sm:px-8 wide:max-w-6xl wide:pt-6">
         <Link
           href="/"
@@ -253,6 +258,13 @@ function Round({
             />
           ))}
         </div>
+        <Link
+          href={`/notes?id=${encodeURIComponent(notebook.id)}`}
+          aria-label="See my notes"
+          className="-mr-2 flex size-11 items-center justify-center rounded-full"
+        >
+          <Icon name="page" />
+        </Link>
       </header>
 
       {marked ? (
@@ -437,7 +449,14 @@ function Round({
                       <Icon name="mic" size={42} />
                     )}
                   </button>
-                  <SideButton label="Type it" disabled={!!busy || recording} onClick={() => setAnswering(true)}>
+                  <SideButton
+                    label="Type it"
+                    disabled={!!busy || recording}
+                    onClick={() => {
+                      recorder.cancel();
+                      setAnswering(true);
+                    }}
+                  >
                     <Icon name="keyboard" />
                   </SideButton>
                 </div>

@@ -45,6 +45,10 @@ One round per language on 25 December 2026. Mayura put an English test page into
 | Black and white redesign | The full loop ran again with real calls on a phone sized screen, with no errors. Home, notes and results were also opened at laptop size |
 | Full loop on a phone sized screen | Photo to results to a second quiz. Reloading in the middle kept the place |
 | PC, laptop, tablet and phone in desktop mode | Every screen was opened at 8 sizes, from a small phone to a wide monitor. PCs have a side by side layout. A phone in desktop mode now fills the screen with text at a readable size |
+| Photos that are hard to read | Dark, sideways, tilted and very large pages all came back with their words. A table kept its rows. A blank page and a blurry one now get a clear message and the backup reader |
+| Things that go wrong | No connection, no microphone, a server error, full storage and broken saved data each show a friendly message. A typed answer stays in the box and can be sent again |
+| Moving around | Double taps, a reload, going back, and changing the notes after a round all lead to the right screen |
+| Bad input to the server | Over 50 broken or tricky requests were sent and none crashed a route. An answer that asked to be marked right was marked wrong |
 
 ## Next tests
 

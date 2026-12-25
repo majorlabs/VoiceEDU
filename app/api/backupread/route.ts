@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       ],
     });
     const text = toPlainText(reply.choices[0]?.message.content ?? "");
-    if (!text || text === NO_WORDS) {
+    if (!text || text.replace(/\W+$/, "") === NO_WORDS) {
       return badRequest("We found no words in that photo. Try a brighter, flatter one.", 422);
     }
     return Response.json({ text: text.slice(0, MAX_NOTES) } satisfies BackupReadResponse);

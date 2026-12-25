@@ -30,14 +30,24 @@ export async function POST(request: Request) {
         (++replies > 1 || !reply.questions?.some((item) => ASKS_TWICE.test(item.question))) &&
         Array.isArray(reply.questions) &&
         reply.questions.length >= QUESTION_COUNT &&
-        reply.questions.every((item) => item.question && item.model_answer && topics.includes(item.topic)),
+        reply.questions.every((item) => item.question && item.model_answer && find(topics, item.topic)),
     );
     return Response.json({
-      questions: questions.slice(0, QUESTION_COUNT).map((item, index) => ({ ...item, id: `q${index + 1}` })),
+      questions: questions.slice(0, QUESTION_COUNT).map((item, index) => ({
+        ...item,
+        topic: find(topics, item.topic)!,
+        id: `q${index + 1}`,
+      })),
     } satisfies QuizResponse);
   } catch (error) {
     return sarvamFailure("quiz", error);
   }
+}
+
+/** The topic with this name, whatever its capitals and spaces. */
+function find(topics: string[], name: string): string | undefined {
+  const plain = (text: string) => text?.trim().toLowerCase();
+  return topics.find((topic) => plain(topic) === plain(name));
 }
 
 function textList(value: unknown, maxItems: number): string[] | null {

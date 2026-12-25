@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { ErrorResponse } from "@/lib/types";
 
-// One full round uses about 30 calls, so this leaves room for a few people on one school network.
-const LIMIT = 120;
+// One full round uses about 30 calls. A class on one school network shares an address, so leave plenty of room.
+const LIMIT = 600;
 const WINDOW_MS = 10 * 60 * 1000;
 
 const visitors = new Map<string, { count: number; resetAt: number }>();

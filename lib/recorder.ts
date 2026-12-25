@@ -11,9 +11,16 @@ export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message:
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const mounted = useRef(true);
+  const wanted = useRef(0);
 
   const stop = useCallback(() => {
     if (recorder.current?.state === "recording") recorder.current.stop();
+  }, []);
+
+  /** Gives up on a recording that is still waiting for the microphone. */
+  const cancel = useCallback(() => {
+    wanted.current++;
+    setState((now) => (now === "starting" ? "idle" : now));
   }, []);
 
   useEffect(() => {
@@ -36,23 +43,36 @@ export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message:
   }, [state, stop]);
 
   async function start() {
+    const request = ++wanted.current;
     setState("starting");
     let stream: MediaStream;
     try {
       if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") throw new Error();
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
+      if (request !== wanted.current) return;
       setState("idle");
       onError("We cannot hear you yet. Allow the microphone in your browser, or type your answer.");
       return;
     }
-    const context = new AudioContext();
+    let context: AudioContext | null = null;
     const release = () => {
       stream.getTracks().forEach((track) => track.stop());
-      context.close();
+      context?.close();
     };
-    if (!mounted.current) return release();
+    if (!mounted.current || request !== wanted.current) return release();
 
+    try {
+      context = new AudioContext();
+      record(stream, context, release);
+    } catch {
+      release();
+      setState("idle");
+      onError("Recording did not start. Try again, or type your answer.");
+    }
+  }
+
+  function record(stream: MediaStream, context: AudioContext, release: () => void) {
     // Some phones start this paused, which would leave the wave flat.
     context.resume().catch(() => {});
     const node = context.createAnalyser();
@@ -73,18 +93,11 @@ export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message:
       onRecorded(new Blob(chunks, { type: active.mimeType }));
     };
     recorder.current = active;
-    try {
-      active.start();
-    } catch {
-      release();
-      setState("idle");
-      onError("Recording did not start. Try again, or type your answer.");
-      return;
-    }
+    active.start();
     setAnalyser(node);
     setSecondsLeft(MAX_SECONDS);
     setState("recording");
   }
 
-  return { state, secondsLeft, analyser, start, stop };
+  return { state, secondsLeft, analyser, start, stop, cancel };
 }

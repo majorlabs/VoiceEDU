@@ -26,13 +26,15 @@ function Open({ children }: { children: Render }) {
     open();
   }, [id]);
 
+  const [full, setFull] = useState(false);
+
   // Saved straight away, so the next screen always opens the newest version.
   const update = useCallback(
     (changes: Partial<Notebook>) => {
       const current = loadNotebooks().find((item) => item.id === id);
       if (!current) return;
       const changed = { ...current, ...changes };
-      saveNotebook(changed);
+      setFull(!saveNotebook(changed));
       setNotebook(changed);
     },
     [id],
@@ -52,5 +54,14 @@ function Open({ children }: { children: Render }) {
       </div>
     );
   }
-  return children(notebook, update);
+  return (
+    <>
+      {children(notebook, update)}
+      {full && (
+        <p role="alert" className="ink notice fixed inset-x-4 top-4 z-10 mx-auto max-w-md bg-bg text-fg">
+          Your browser has no room left, so your progress is not being saved. Remove an old notebook to make room.
+        </p>
+      )}
+    </>
+  );
 }

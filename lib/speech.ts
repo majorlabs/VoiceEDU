@@ -7,6 +7,7 @@ export async function fetchSpeech(text: string, language: LanguageCode): Promise
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ text, language }),
+    signal: AbortSignal.timeout(60_000),
   }).catch(() => null);
   if (!response?.ok) {
     const body = (await response?.json().catch(() => null)) as ErrorResponse | null | undefined;

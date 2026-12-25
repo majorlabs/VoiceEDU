@@ -15,12 +15,14 @@ export async function POST(request: Request) {
     const { topics } = await askSarvam<TopicsResponse>(
       topicsTask,
       { notes, language: languageName(body.language) },
-      (reply) => Array.isArray(reply.topics) && reply.topics.every((topic) => topic.name && topic.summary),
+      (reply) => Array.isArray(reply.topics) && reply.topics.every((topic) => topic.name?.trim() && topic.summary),
     );
-    if (topics.length === 0) {
+    // Results are counted by topic name, so each name must be clean and appear once.
+    const named = new Map(topics.map(({ name, summary }) => [name.trim(), { name: name.trim(), summary }]));
+    if (named.size === 0) {
       return badRequest("We could not find anything to talk about yet. Add a bit more to your notes.", 422);
     }
-    return Response.json({ topics: topics.slice(0, 6) } satisfies TopicsResponse);
+    return Response.json({ topics: [...named.values()].slice(0, 6) } satisfies TopicsResponse);
   } catch (error) {
     return sarvamFailure("topics", error);
   }

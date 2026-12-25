@@ -13,7 +13,8 @@ export function daysAgo(count: number, today = new Date()): Date {
 /** The days on which the student finished a round. */
 export function loadDays(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[];
+    const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(saved) ? (saved as string[]) : [];
   } catch {
     return [];
   }
