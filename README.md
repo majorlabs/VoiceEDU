@@ -22,6 +22,9 @@ A good tutor knows this. They ask, they listen, and they explain again when some
 4. **Clear up what you missed.** When an answer is wrong, you hear a short explanation based on your own notes.
 5. **See what you know so far.** Each topic shows what you got right and what still needs work.
 6. **Go over it again.** The next round spends more time on the topics you found hard.
+7. **Come back tomorrow.** A daily streak marks each day you finish a round.
+
+Stuck on a question? Tap **Give me a hint** for a clue, or **I don't know** and VoiceEDU will teach you the answer.
 
 Your notebooks and progress stay in your browser. There is no account to create.
 
@@ -32,14 +35,18 @@ Each step calls a real Sarvam model. No reply is faked.
 | Step | Model | Job |
 |---|---|---|
 | Read the photo | Document AI | Turns the page into text |
-| Find topics, write questions, explain mistakes | Sarvam 105B | Returns strict JSON that follows a fixed schema |
+| Find topics, write questions, give hints, explain | Sarvam 105B | Returns strict JSON that follows a fixed schema |
+| Read a hard photo again | Gemma 4 on Token Factory | The backup reader, when lots of words are wrong |
+| Learn in another language | Mayura | Puts your notes into the language you pick |
 | Ask out loud | Bulbul v4 Flash | Speaks questions and explanations |
 | Listen | Saaras v4 | Turns a spoken answer into text |
 | Mark | Sarvam Prism | Decides if the answer is right, and how sure it is |
 
 ## Languages
 
-Every step is tested in English. You can also choose Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu or Odia, and the questions stay in the language of your notes. These ten are early, and we are still testing them.
+Learn in English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu or Odia. Your notes can be in one language and the talk in another. Pick the language under "Talk to me in".
+
+Every language has passed a test round with a computer voice. We still want people who speak each one to check the wording. Buttons and menus are in English for now.
 
 ## Run it on your computer
 
@@ -77,11 +84,10 @@ Next.js, React, TypeScript, Tailwind CSS and the official `sarvamai` package.
 
 ## Coming next
 
-* Hint and I don't know buttons
-* A sample notebook to try without a photo
-* A second reader for difficult handwriting
-* Notes in one language, questions in another
-* A daily streak
+* Try a sample, for when you have no notes with you
+* Tests with more real handwriting and real voices
+* Buttons and menus in every language
+* A card to share your day
 
 ## Learn more
 

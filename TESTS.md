@@ -30,21 +30,21 @@ Better setting: TO FILL IN
 
 ## Language tests (Day 3)
 
-One short quiz per language with a sample page.
+One round per language on Dec 25, from an English test page we made, put into each language by Mayura. The answers were spoken by Bulbul and heard by Saaras. For each language, 3 right answers and 3 wrong answers were marked. No speaker of these languages has checked the wording yet, and no real person has spoken the answers.
 
 | Language | Code | Questions written | Spoken | Answer heard or typed | Marked | Pass |
 |---|---|---|---|---|---|---|
-| English | `en-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Hindi | `hi-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Bengali | `bn-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Gujarati | `gu-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Kannada | `kn-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Malayalam | `ml-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Marathi | `mr-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Punjabi | `pa-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Tamil | `ta-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Telugu | `te-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Odia | `od-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
+| English | `en-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Hindi | `hi-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Bengali | `bn-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Gujarati | `gu-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Kannada | `kn-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Malayalam | `ml-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Marathi | `mr-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Punjabi | `pa-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Tamil | `ta-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Telugu | `te-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
+| Odia | `od-IN` | 5 of 5 | 3 of 3 | 3 of 3 heard | 6 of 6 | By computer |
 
 ## Quiz loop checks (Dec 25)
 
@@ -60,10 +60,15 @@ These used real Sarvam calls, but not a real student. The notes page was typed a
 | Prism marks answers | 14 of 14 test answers marked right, once it was also given the notes |
 | Wrong answers | Two sentence explanation shown and spoken |
 | Hindi | Questions, marking and explanation came back in Hindi. Not yet checked by a Hindi speaker |
+| Try a sample | Tested with a page we drew: finished in English, opened to the first question in Tamil. The button stays hidden until real photos are added |
+| Hint and I don't know | Both came back, were shown and were spoken. The app asks again if a hint says a word from the answer. 3 of 20 hints still said one |
+| Backup reader | Gemma 4 read the test page again and replaced the wrong words. Removing a notebook also removes its photo |
+| Daily streak | 2 earlier days plus a round today became 3 days in a row, on the home and results screens |
+| Learning in another language | Mayura kept all 15 lines of the test page in place |
+| One fact per question, again | 4 of 100 questions asked two things at once. All 20 rounds were written with no failure |
 | Live link | The full loop ran on voiceedu.vercel.app with real calls and no errors, using a typed page and a computer voice in a phone sized browser. Real handwriting and a real phone are still to be tried |
 | Usage limit | 125 calls from one address: 120 went through and 5 were stopped with a friendly message. A second address was not affected. The full loop still ran with real calls and no errors |
 | Learning first wording | The full loop ran again with real calls and no errors, using the new words on every screen |
 | Black, bone and gold design | The full loop ran again with real calls and no errors. In a phone sized browser with the processor slowed 4 times, home, quiz and results held 60 frames a second. Reduced motion shows still dust. Not yet tried on a real phone |
 | Black and white redesign | The full loop ran again with real calls on a phone sized screen, with no errors. Home, notes and results were also opened at laptop size |
 | Full loop on a phone sized screen | Photo to results to a second quiz. Reloading in the middle kept the place |
-| Backup reader model and Mayura | One direct call each worked. They are not in the app yet |

@@ -9,7 +9,7 @@
 | Sarvam calls | The `sarvamai` npm package, or `fetch` to the REST API, only inside API routes | The key never reaches the browser |
 | Recording | Browser MediaRecorder, WebM audio, 30 seconds max | Saaras REST takes up to 30 seconds per clip |
 | Storage | Browser localStorage | No database or sign in to build; caches parsed notes and audio so replays cost no credits |
-| Sample data | Two sample notes photos in `public/samples` (English and Hindi), with their parsed text cached in `data/samples` | Anyone can try a quiz in one minute |
+| Sample data | Two sample notes photos in `public/samples` (English and Hindi), with the text Document AI read from them in `lib/samples.ts`. The photos are still to be added, and the button stays hidden until then | Anyone can try a quiz in one minute |
 
 ## Components
 
@@ -26,13 +26,18 @@ app/
   api/speak/route.ts     Bulbul text to speech
   api/listen/route.ts    Saaras speech to text
   api/mark/route.ts      Sarvam Prism
-  api/explain/route.ts   Sarvam 105B explanation, hint and I don't know
-  api/translate/route.ts Mayura translate and language detection
+  api/explain/route.ts   Sarvam 105B explanation of a wrong answer
+  api/hint/route.ts      Sarvam 105B hint
+  api/teach/route.ts     Sarvam 105B answer for I don't know
+  api/translate/route.ts Mayura translate
 lib/
   sarvam.ts              One client, reads SARVAM_API_KEY from the environment
   prompts/               One prompt file per 105B task, each with a fixed JSON schema
   languages.ts           Language list and codes
-  storage.ts             localStorage helpers for notes sets, scores, streaks
+  storage.ts             localStorage helpers for notes sets and scores
+  streak.ts              The days the student learned
+  photoStore.ts          Keeps the full photo on the device for the backup reader
+  samples.ts             The sample notebooks
 components/
   NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
 ```
@@ -77,7 +82,7 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 
 ### 1b. Backup reader: `/api/backupread`
 
-* Product: Token Factory vision model, `gemma4` or `deepseekv4.1-flash-1214`.
+* Product: Token Factory vision model, `gemma4`.
 * Call: `POST /v2/chat/completions` with the photo and the instruction "Write out all the text on this page exactly."
 * Image format, from the Gemma 4 docs page: a content part `{ "type": "image_url", "image_url": { "url": "data:image/jpeg;base64,..." } }` next to a `text` part. In JavaScript: `client.chat.completionsV2`.
 * Used only when the student taps Try the backup reader.
@@ -138,20 +143,20 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 * The full wording is in `app/api/mark/route.ts`. Giving Prism the notes marked 14 of 14 test answers right, against 13 of 14 with the model answer alone.
 * Returns: `answers.correct.noul`, the probability that the answer is right. Mark correct at 0.5 or more; show the probability as confidence.
 
-### 7. Explain, hint, I don't know: `/api/explain`
+### 7. Explain, hint, I don't know: `/api/explain`, `/api/hint`, `/api/teach`
 
 * Product: Sarvam 105B, strict JSON.
 * Explain returns `{ "explanation": string, "notes_line": string }`, two sentences tied to the notes.
-* Hint returns `{ "hint": string }` without giving the answer away.
-* I don't know returns `{ "answer": string, "explanation": string }`.
+* Hint returns `{ "hint": string }`. If the hint says a longer word from the answer, the route asks once more.
+* I don't know returns `{ "explanation": string }`, which gives the answer first.
 * Bulbul then speaks the text.
 
 ### 8. Switch languages: `/api/translate`
 
 * Product: Mayura, model `mayura:v1`.
 * Translate: `POST /translate` with `input`, `source_language_code` (or `auto`), `target_language_code`, `model`.
-* Detect: `POST /text-lid` to find the notes language.
-* Used for the notes and the screen text. Sarvam 105B writes the questions straight in the chosen language.
+* Mayura takes 1,000 characters at a time and drops line breaks, so the route sends one line at a time, two calls at once.
+* The notes are translated once and kept in the notebook. Sarvam 105B then writes the questions straight in the chosen language. Screen text stays in English.
 
 ## Data flow
 
@@ -179,7 +184,7 @@ Photo
 | Parse is slow | Parse right after upload and show Reading your notes; cache the result |
 | Saaras mishears an answer | Show the transcript with Try again; Type my answer is on every question |
 | Answer longer than 30 seconds | The recorder stops at 30 seconds and tells the student |
-| 105B returns broken JSON | Strict `json_schema` output; on a failure, retry once, then show a friendly error |
+| 105B returns broken JSON | Strict `json_schema` output; on a failure, ask again up to three times in all, then show a friendly error |
 | Credits run out (HTTP 402) | Show a clear message; do not retry. Cached notes and audio still replay |
 | Rate limit (HTTP 429) | Wait and retry once |
 | One visitor makes too many calls | `proxy.ts` stops them after 120 calls in 10 minutes. The count is kept in server memory, so it slows misuse but is not exact |
