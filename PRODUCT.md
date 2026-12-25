@@ -6,13 +6,10 @@ Students write pages of notes every day, but they revise by reading them again, 
 
 **VoiceEDU turns a photo of today's notes into a spoken quiz in English or one of 10 Indian languages. It asks questions out loud, listens to spoken answers, marks them, explains mistakes, and keeps track of the topics a student keeps missing.**
 
-(Use the bold sentence above as the one line problem statement in the final submission.)
-
 ## Who it is for
 
 * **The main user:** a school or college student who takes handwritten notes in class, revises at night, and learns best in their own language. They may be in India or anywhere else, studying in English or in an Indian language.
 * **Also useful for:** adults learning a new skill from a course or a book, who want to test themselves on what they read without typing.
-* **Hackathon judges:** they must be able to try the full loop in one minute with no sign in, using the built in sample notes.
 
 ## Why voice
 
@@ -38,7 +35,7 @@ Students write pages of notes every day, but they revise by reading them again, 
 
 ## Features
 
-### In scope for the hackathon (must have)
+### In scope
 
 * Photo upload and camera capture
 * Reading notes with Sarvam Document AI, with printed, handwritten and mixed content
@@ -63,7 +60,7 @@ Students write pages of notes every day, but they revise by reading them again, 
 * Caching audio so replays cost nothing
 * A share card of the day's score
 
-### Out of scope for the hackathon
+### Out of scope for now
 
 * Accounts, sign in and a database
 * A teacher or class view
@@ -74,17 +71,7 @@ Students write pages of notes every day, but they revise by reading them again, 
 
 ## What success looks like
 
-* A judge opens the live link, taps Try a sample, and finishes a spoken quiz in about a minute.
+* A new visitor opens the live link, taps Try a sample, and finishes a spoken quiz in about a minute.
 * The same notes can be quizzed in at least 10 Indian languages.
 * Every step in the loop calls a real Sarvam API.
 * A student gets a wrong answer, hears why, and sees that topic come back on the next quiz.
-
-## How VoiceEDU answers the judges' five questions
-
-| Question | VoiceEDU's answer |
-|---|---|
-| Does it work? | One full loop, from photo to spoken quiz to marked results, works on the live link |
-| Sarvam depth | Seven Sarvam products, each doing a real step of the loop |
-| Usefulness | Self testing every school day from your own notes, in your own language |
-| Originality | Voice from end to end: you hear the question and speak the answer, from a photo of handwriting |
-| Polish | Phone first screens, Try a sample, clear README and a short demo video |

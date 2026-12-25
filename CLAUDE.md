@@ -27,8 +27,8 @@ The hook rejects any commit whose message has a `Co-Authored-By:` line or an AI 
 
 ## 2. Commits and the repo
 
-* The repo stays public for the whole hackathon.
-* Commit and push at least once every hackathon day: Dec 25, 26, 27, 28 and 29. Each day ends at 7:30 PM Lagos time. Push before then.
+* The repo stays public.
+* Commit and push at least once every working day.
 * Make small commits with plain messages that say what changed, for example `Add Saaras listen route`.
 * Never rewrite or force push published history.
 * Never commit `.env`, `.env.local` or any file with a key in it.
