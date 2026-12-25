@@ -11,8 +11,8 @@ export function sarvam(): SarvamAIClient {
     client = new SarvamAIClient({
       apiSubscriptionKey,
       baseUrl: process.env.SARVAM_API_BASE || undefined,
-      // One retry covers a rate limit (429) or a short outage. 402 is never retried.
-      maxRetries: 1,
+      // Waits and tries again when Sarvam is busy (429) or briefly down. 402 is never retried.
+      maxRetries: 3,
       timeoutInSeconds: 60,
     });
   }

@@ -11,11 +11,16 @@ export async function POST(request: Request) {
   if (!notes) return badRequest("Add some notes first. Very long notes need to be split up.");
   if (!isLanguageCode(body.language)) return badRequest("Pick the language of your notes.");
 
+  let replies = 0;
   try {
     const { topics } = await askSarvam<TopicsResponse>(
       topicsTask,
       { notes, language: languageName(body.language) },
-      (reply) => Array.isArray(reply.topics) && reply.topics.every((topic) => topic.name?.trim() && topic.summary),
+      (reply) =>
+        Array.isArray(reply.topics) &&
+        // Good notes are sometimes called empty, so ask once more before turning a student away.
+        (reply.topics.length > 0 || ++replies > 1) &&
+        reply.topics.every((topic) => topic.name?.trim() && topic.summary),
     );
     // Results are counted by topic name, so each name must be clean and appear once.
     const named = new Map(topics.map(({ name, summary }) => [name.trim(), { name: name.trim(), summary }]));

@@ -35,7 +35,8 @@ One round per language on 25 December 2026. Mayura put an English test page into
 | Try a sample | A real photo of handwritten notes. A full round in English and in Hindi, and the first question reached in all 11 languages in 5 to 14 seconds |
 | Real handwriting | Document AI read the English sample page with every number right, and the Hindi page with nearly every word right |
 | Faster translation | A page that needed 17 calls to Mayura now needs a few. Every line and number stayed in place in 10 languages |
-| Facts stay true | Sarvam Prism now checks every question against the notes before the student sees it, and weak ones are replaced. Over 100 questions were then read one by one, and none taught a false fact. 80 of 80 quizzes loaded, most in 3 to 4 seconds and the slowest in 7 |
+| Questions stay fair | Sarvam 105B writes 8 questions and Sarvam Prism checks each one: is it in the notes, does it give its answer away, is it right word for word, could another answer fit, and is it only yes or no? The best 5 are kept. 60 kept questions were read one by one, and all were right. 96 of 96 quizzes loaded, half of them in about 1.5 seconds |
+| Short and odd notes | One line of notes gives a short quiz. Lists, dates, word meanings and formulas work, and random letters are turned away |
 | Hint and I don't know | Both came back, were shown and were spoken. The app asks again if a hint says a word from the answer. 17 of 20 hints kept the answer secret |
 | Backup reader | Gemma 4 read the test page again and replaced the wrong words. Removing a notebook also removes its photo |
 | Daily streak | 2 earlier days plus a round today became 3 days in a row, on the home and results screens |

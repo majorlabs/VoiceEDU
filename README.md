@@ -95,7 +95,7 @@ Your notebooks, scores and streak are kept on your own device. Photos and answer
 ```
 Photo  →  Document AI  →  your notes  →  Mayura, if you pick another language
                               ↓
-                         Sarvam 105B  →  topics and 5 questions
+                         Sarvam 105B  →  topics and questions
                               ↓
         Bulbul asks  →  you answer  →  Saaras listens  →  Prism marks
                               ↓

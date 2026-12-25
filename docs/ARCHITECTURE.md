@@ -104,7 +104,8 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 * Product: Sarvam 105B, model `sarvam-105b`, strict JSON, `reasoning_effort` low.
 * Prompt: stay inside the notes; write 5 questions across all topics; at least 2 must ask the student to apply the idea to a new example; write in the chosen language; prefer weak topics when a list is given.
 * Returns: `{ "questions": [ { "id": string, "topic": string, "kind": "recall" | "apply", "question": string, "model_answer": string } ] }`
-* Sarvam Prism then scores each question from 0 to 1 on whether the notes back its answer. Anything under 0.5 is replaced, with up to 3 rounds of writing.
+* 105B writes 8 questions and the student gets the best 5, so one call is usually enough. Short notes get a shorter quiz.
+* Sarvam Prism scores all 8 in one call: do the notes back the answer, does the question give it away, is the answer right for the exact words, could another answer fit, and is it only yes or no? Anything under 0.5 is replaced, with up to 3 rounds of writing.
 
 ### 4. Speak the question: `/api/speak`
 
@@ -174,7 +175,7 @@ Photo
        -> /api/backupread (Token Factory) if text is weak
   -> /api/translate (Mayura) if notes language differs from the chosen language
   -> /api/topics (105B) -> topics
-  -> /api/quiz (105B) -> 5 questions with model answers, each checked against the notes (Prism)
+  -> /api/quiz (105B) -> 8 questions with model answers, best 5 kept after each is checked against the notes (Prism)
   -> for each question:
        /api/speak (Bulbul) -> question audio
        mic -> /api/listen (Saaras) -> transcript   or   Type my answer
@@ -193,7 +194,7 @@ Photo
 | Answer longer than 30 seconds | The recorder stops at 30 seconds and tells the student |
 | 105B returns broken JSON | Strict `json_schema` output on one line, stopped at the first blank line; on a failure, ask again up to five times in all, then show a friendly error |
 | Credits run out (HTTP 402) | Show a clear message; do not retry. Cached notes and audio still replay |
-| Rate limit (HTTP 429) | Wait and retry once |
+| Rate limit (HTTP 429) | Wait and retry up to three times, then show a friendly message |
 | One visitor makes too many calls | `proxy.ts` stops them after 1500 calls in 10 minutes, which leaves room for a class on one school network. The count is kept in server memory, so it slows misuse but is not exact |
 | No microphone permission | Switch that question to Type my answer |
 
