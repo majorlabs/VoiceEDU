@@ -10,8 +10,9 @@ import { Waveform } from "@/components/Waveform";
 import { callApi, postJson } from "@/lib/api";
 import { useRecorder } from "@/lib/recorder";
 import { fetchSpeech } from "@/lib/speech";
-import type { MarkedAnswer, Notebook } from "@/lib/storage";
-import type { ExplainResponse, ListenResponse, MarkResponse } from "@/lib/types";
+import { studyFrom, type MarkedAnswer, type Notebook } from "@/lib/storage";
+import { markToday } from "@/lib/streak";
+import type { ExplainResponse, HintResponse, ListenResponse, MarkResponse, TeachResponse } from "@/lib/types";
 
 export default function QuizPage() {
   return (
@@ -45,7 +46,10 @@ function Quiz({ notebook, onMarked }: { notebook: Notebook; onMarked: (answers: 
         notebook={notebook}
         index={index}
         onScene={setScene}
-        onMarked={(answer) => onMarked([...notebook.answers.slice(0, index), answer])}
+        onMarked={(answer) => {
+          onMarked([...notebook.answers.slice(0, index), answer]);
+          if (index + 1 === total) markToday();
+        }}
         onNext={() => (index + 1 === total ? router.push(`/results?id=${id}`) : setIndex(index + 1))}
       />
       <Dust {...scene} />
@@ -66,14 +70,16 @@ function Round({
   onMarked: (answer: MarkedAnswer) => void;
   onNext: () => void;
 }) {
-  const { language, questions } = notebook;
+  const { questions } = notebook;
+  const { notes, language } = studyFrom(notebook);
   const question = questions[index];
   const [answer, setAnswer] = useState("");
   const [answering, setAnswering] = useState(false);
-  const [busy, setBusy] = useState<"listening" | "marking" | "explaining" | null>(null);
+  const [busy, setBusy] = useState<"listening" | "marking" | "explaining" | "hinting" | null>(null);
   const [marked, setMarked] = useState<MarkedAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
   const audio = useRef(new Map<string, string>());
   const latest = useRef<string | null>(null);
@@ -166,20 +172,54 @@ function Round({
   const { analyser } = recorder;
   useEffect(() => onScene({ state, analyser }), [analyser, onScene, state]);
 
+  const facts = { notes, language, question: question.question, modelAnswer: question.model_answer };
+
+  async function giveHint() {
+    if (hint) return speak(hint);
+    hush();
+    setBusy("hinting");
+    setError(null);
+    try {
+      const reply = await postJson<HintResponse>("/api/hint", facts);
+      if (!here.current) return;
+      setHint(reply.hint);
+      speak(reply.hint);
+    } catch (problem) {
+      setError((problem as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function teachMe() {
+    hush();
+    setError(null);
+    const result: MarkedAnswer = { answer: "", correct: false, probability: 1, explanation: null, skipped: true };
+    setMarked(result);
+    onMarked(result);
+    setBusy("explaining");
+    // If this fails, the good answer is still on screen.
+    const reply = await postJson<TeachResponse>("/api/teach", facts).catch(() => null);
+    setBusy(null);
+    if (!reply || !here.current) return;
+    setMarked({ ...result, explanation: reply.explanation });
+    onMarked({ ...result, explanation: reply.explanation });
+    speak(reply.explanation);
+  }
+
   async function mark() {
     hush();
     setBusy("marking");
     setError(null);
-    const facts = { notes: notebook.text, question: question.question, modelAnswer: question.model_answer, answer };
     try {
-      const { correct, probability } = await postJson<MarkResponse>("/api/mark", facts);
+      const { correct, probability } = await postJson<MarkResponse>("/api/mark", { ...facts, answer });
       const result: MarkedAnswer = { answer, correct, probability, explanation: null };
       setMarked(result);
       onMarked(result);
       if (correct) return;
       // The mark shows straight away. If the explanation fails, the good answer is still on screen.
       setBusy("explaining");
-      const explanation = await postJson<ExplainResponse>("/api/explain", { ...facts, language }).then(
+      const explanation = await postJson<ExplainResponse>("/api/explain", { ...facts, answer }).then(
         (reply) => reply.explanation,
         () => null,
       );
@@ -220,12 +260,14 @@ function Round({
               data-dust={marked.correct || undefined}
               className={`rise flex size-20 items-center justify-center rounded-full ${marked.correct ? "medal" : "border-2 border-fg"}`}
             >
-              <Icon name={marked.correct ? "check" : "cross"} size={44} />
+              <Icon name={marked.correct ? "check" : marked.skipped ? "bulb" : "cross"} size={44} />
             </span>
-            <h1 className="display mt-5 text-6xl">{marked.correct ? "That's right" : "Not quite"}</h1>
-            <p className="mt-1.5 text-muted">
-              We are {Math.round((marked.correct ? marked.probability : 1 - marked.probability) * 100)}% sure
-            </p>
+            <h1 className="display mt-5 text-6xl">{marked.correct ? "That's right" : marked.skipped ? "Let's learn it" : "Not quite"}</h1>
+            {!marked.skipped && (
+              <p className="mt-1.5 text-muted">
+                We are {Math.round((marked.correct ? marked.probability : 1 - marked.probability) * 100)}% sure
+              </p>
+            )}
             {busy === "explaining" && <p className="mt-6 animate-pulse text-xl text-muted">Working out how to explain it</p>}
             {marked.explanation && (
               <p lang={language} className="rise mt-6 text-xl leading-relaxed">
@@ -233,10 +275,12 @@ function Round({
               </p>
             )}
             <dl className="mt-7 divide-y divide-line border-y border-line">
-              <div className="py-3.5">
-                <dt className="text-sm text-muted">You said</dt>
-                <dd lang={language}>{marked.answer}</dd>
-              </div>
+              {!marked.skipped && (
+                <div className="py-3.5">
+                  <dt className="text-sm text-muted">You said</dt>
+                  <dd lang={language}>{marked.answer}</dd>
+                </div>
+              )}
               <div className="-mx-3 rounded-xl bg-linear-to-br from-gold/25 to-transparent px-3 py-3.5">
                 <dt className="text-sm text-muted">A good answer</dt>
                 <dd lang={language}>{question.model_answer}</dd>
@@ -274,6 +318,21 @@ function Round({
             <h1 lang={language} className="mt-2 text-[2rem] leading-[1.14] sm:text-5xl">
               {question.question}
             </h1>
+            {hint && (
+              <p lang={language} role="status" className="rise mt-5 flex gap-3 text-lg text-sandstone">
+                <Icon name="bulb" />
+                {hint}
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <button type="button" className="chip" disabled={!!busy || recording} onClick={giveHint}>
+                <Icon name="bulb" size={20} />
+                {busy === "hinting" ? "Thinking of a hint" : hint ? "Hear the hint" : "Give me a hint"}
+              </button>
+              <button type="button" className="chip" disabled={!!busy || recording} onClick={teachMe}>
+                I don&apos;t know
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -304,7 +363,7 @@ function Round({
                 />
               </label>
               <button type="submit" data-dust className="button button-solid w-full" disabled={!!busy || !answer.trim()}>
-                {busy ? "Checking" : "Check my answer"}
+                {busy === "marking" ? "Checking" : "Check my answer"}
               </button>
               <button
                 type="button"
@@ -323,12 +382,14 @@ function Round({
             <div className="flex flex-col items-center">
               <Waveform speaking={speaking} analyser={recorder.analyser} />
               <p role="status" className="mt-2 h-7 text-muted">
-                {busy
+                {busy === "hinting"
+                  ? "Thinking of a hint"
+                  : busy
                   ? "Writing down your answer"
                   : recording
                     ? "Listening. Tap to finish."
                     : speaking
-                      ? "Listen to the question"
+                      ? "Listen"
                       : "Tap the mic and answer"}
               </p>
               <div className="mt-5 grid w-full max-w-sm grid-cols-3 items-center justify-items-center">

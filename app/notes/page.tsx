@@ -8,13 +8,30 @@ import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotebookScreen } from "@/components/NotebookScreen";
 import { callApi, postJson } from "@/lib/api";
-import { removeNotebook, type Notebook } from "@/lib/storage";
-import type { ParseStatusResponse, QuizResponse, TopicsResponse } from "@/lib/types";
+import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { loadPhoto, removePhoto } from "@/lib/photoStore";
+import { removeNotebook, studyFrom, type Notebook } from "@/lib/storage";
+import type {
+  BackupReadResponse,
+  ParseStatusResponse,
+  QuizResponse,
+  TopicsResponse,
+  TranslateResponse,
+} from "@/lib/types";
 
 const POLL_MS = 2500;
 const GIVE_UP_MS = 3 * 60 * 1000;
 
 type Props = { notebook: Notebook; update: (changes: Partial<Notebook>) => void };
+
+/** Reads the photo again with the second reader. */
+async function readAgain(notebook: Notebook): Promise<string> {
+  const photo = await loadPhoto(notebook);
+  if (!photo) throw new Error("This photo is no longer on this device. Take it again, or type your notes.");
+  const form = new FormData();
+  form.set("photo", photo);
+  return (await callApi<BackupReadResponse>("/api/backupread", { method: "POST", body: form })).text;
+}
 
 export default function NotesPage() {
   return (
@@ -33,6 +50,17 @@ export default function NotesPage() {
 function Reading({ notebook, update }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [second, setSecond] = useState(false);
+
+  async function trySecondReader() {
+    setSecond(true);
+    try {
+      update({ text: await readAgain(notebook) });
+    } catch (problem) {
+      setError((problem as Error).message);
+      setSecond(false);
+    }
+  }
 
   useEffect(() => {
     const stop = new AbortController();
@@ -58,7 +86,7 @@ function Reading({ notebook, update }: Props) {
 
   return (
     <div className="screen ink relative flex flex-col overflow-hidden px-5">
-      <Dust state={error ? "drift" : "scan"} />
+      <Dust state={error && !second ? "drift" : "scan"} />
       <header className="relative py-4">
         <Logo />
       </header>
@@ -84,9 +112,13 @@ function Reading({ notebook, update }: Props) {
             <p role="alert" className="text-muted">
               {error}
             </p>
+            <button type="button" className="button button-solid w-full" disabled={second} onClick={trySecondReader}>
+              {second ? "Reading it another way" : "Try the backup reader"}
+            </button>
             <button
               type="button"
-              className="button button-solid w-full"
+              className="button button-line w-full"
+              disabled={second}
               onClick={() => {
                 setError(null);
                 setAttempt((count) => count + 1);
@@ -111,39 +143,54 @@ function Reading({ notebook, update }: Props) {
 
 function Checking({ notebook, update }: Props) {
   const router = useRouter();
-  const [working, setWorking] = useState(false);
+  const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { text, language, topics, id } = notebook;
+  const { text, language, topics, id, talkIn } = notebook;
+  const topicLanguage = studyFrom(notebook).language;
   const topicList = useRef<HTMLElement>(null);
 
-  async function run(work: () => Promise<void>) {
-    setWorking(true);
+  async function run(label: string, work: () => Promise<void>) {
+    setWorking(label);
     setError(null);
     try {
       await work();
     } catch (problem) {
       setError((problem as Error).message);
     }
-    setWorking(false);
+    setWorking(null);
   }
 
   const findTopics = () =>
-    run(async () => {
-      update(await postJson<TopicsResponse>("/api/topics", { notes: text, language }));
+    run("Finding the topics", async () => {
+      let { translated } = notebook;
+      if (talkIn && !translated) {
+        setWorking("Translating your notes");
+        translated = (await postJson<TranslateResponse>("/api/translate", { text, from: language, to: talkIn })).text;
+        update({ translated });
+        setWorking("Finding the topics");
+      }
+      const study = studyFrom({ ...notebook, translated });
+      update(await postJson<TopicsResponse>("/api/topics", study));
       // On a phone the topics sit below the notes, so bring them into view.
       requestAnimationFrame(() => topicList.current?.scrollIntoView({ block: "start" }));
     });
 
   const startQuiz = () =>
-    run(async () => {
+    run("Getting ready", async () => {
       const { questions } = await postJson<QuizResponse>("/api/quiz", {
-        notes: text,
-        language,
+        ...studyFrom(notebook),
         topics: topics.map((topic) => topic.name),
       });
       update({ questions, answers: [] });
       router.push(`/quiz?id=${encodeURIComponent(id)}`);
     });
+
+  const readPhotoAgain = () => {
+    if (text && !window.confirm("Read the photo again? This replaces the words on this page.")) return;
+    run("Reading it another way", async () =>
+      update({ text: await readAgain(notebook), topics: [], translated: undefined }),
+    );
+  };
 
   const found = topics.length > 0;
   return (
@@ -157,6 +204,7 @@ function Checking({ notebook, update }: Props) {
             onClick={() => {
               if (!window.confirm("Remove these notes and their scores from this device?")) return;
               removeNotebook(id);
+              removePhoto(id);
               router.push("/");
             }}
           >
@@ -166,8 +214,26 @@ function Checking({ notebook, update }: Props) {
 
         <main className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section>
-            <h1 className="display text-5xl leading-tight">Check your notes</h1>
+            <h1 className="display text-[2.6rem] leading-tight sm:text-5xl">Check your notes</h1>
             <p className="mt-1.5 text-muted">Tap any word that looks wrong and fix it.</p>
+            <label className="mt-5 flex min-h-14 items-center gap-3 rounded-full border border-line bg-raised pr-2 pl-5 has-focus-visible:outline-3 has-focus-visible:outline-fg">
+              <span className="shrink-0 text-muted">Talk to me in</span>
+              <select
+                className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent text-right font-semibold outline-none"
+                value={talkIn ?? language}
+                disabled={!!working}
+                onChange={(event) => {
+                  const picked = event.target.value as LanguageCode;
+                  update({ talkIn: picked === language ? undefined : picked, translated: undefined, topics: [] });
+                }}
+              >
+                {LANGUAGES.map(({ code, name, native }) => (
+                  <option key={code} value={code}>
+                    {name === native ? name : `${native} (${name})`}
+                  </option>
+                ))}
+              </select>
+            </label>
             {text === "" && (
               <p className="notice mt-4">We found no words in that photo. Type your notes here, or use another photo.</p>
             )}
@@ -176,15 +242,23 @@ function Checking({ notebook, update }: Props) {
               lang={language}
               className="ruled mt-5 block field-sizing-content max-h-[56dvh] min-h-64 w-full rounded-md pr-4 pl-14 text-[1.0625rem]"
               value={text ?? ""}
-              disabled={working}
-              onChange={(event) => update({ text: event.target.value, topics: [] })}
+              disabled={!!working}
+              onChange={(event) => update({ text: event.target.value, topics: [], translated: undefined })}
             />
+            <button
+              type="button"
+              className="mt-2 min-h-11 cursor-pointer font-medium text-muted underline underline-offset-4 hover:text-fg disabled:opacity-45"
+              disabled={!!working}
+              onClick={readPhotoAgain}
+            >
+              Lots of wrong words? Try the backup reader
+            </button>
           </section>
 
           <section ref={topicList} aria-live="polite" className={found ? "scroll-mt-6" : "hidden lg:block"}>
             <h2 className="display text-3xl lg:mt-2.5">{found ? "What you will go over" : "Your page"}</h2>
             {found ? (
-              <ul lang={language} className="mt-4">
+              <ul lang={topicLanguage} className="mt-4">
                 {topics.map((topic, i) => (
                   <li key={topic.name}>
                     <div className="hairline" style={{ animationDelay: `${i * 90}ms` }} />
@@ -213,10 +287,10 @@ function Checking({ notebook, update }: Props) {
           <button
             type="button"
             className="button button-solid w-full sm:w-auto sm:min-w-72"
-            disabled={working || !text?.trim()}
+            disabled={!!working || !text?.trim()}
             onClick={found ? startQuiz : findTopics}
           >
-            {found ? (working ? "Getting ready" : "Start learning") : working ? "Finding the topics" : "Looks right"}
+            {working ?? (found ? "Start learning" : "Looks right")}
             {!working && <Icon name="arrow" />}
           </button>
         </div>

@@ -7,10 +7,13 @@ import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotesPicture } from "@/components/NotesPicture";
+import { Streak } from "@/components/Streak";
 import { callApi } from "@/lib/api";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { preparePhoto } from "@/lib/photo";
-import { loadNotebooks, notebookTitle, saveNotebook, type Notebook } from "@/lib/storage";
+import { savePhoto } from "@/lib/photoStore";
+import { sampleNotebook } from "@/lib/samples";
+import { loadNotebooks, notebookPath, notebookTitle, saveNotebook, type Notebook } from "@/lib/storage";
 import type { ContentType, ParseStartResponse } from "@/lib/types";
 
 const KINDS: { value: ContentType; label: string }[] = [
@@ -45,6 +48,7 @@ export default function Home() {
       form.set("language", language);
       form.set("contentType", kind);
       const { jobId } = await callApi<ParseStartResponse>("/api/parse", { method: "POST", body: form });
+      await savePhoto(jobId, photo);
       const saved = saveNotebook({
         id: jobId,
         language,
@@ -60,6 +64,15 @@ export default function Home() {
       setError((problem as Error).message);
       setSending(false);
     }
+  }
+
+  const sample = sampleNotebook(language);
+
+  function trySample() {
+    if (!sample) return;
+    const opened = loadNotebooks().find((notebook) => notebook.id === sample.id) ?? sample;
+    if (!saveNotebook(opened)) return setError("Your browser has no room left. Leave private mode and try again.");
+    router.push(notebookPath(opened));
   }
 
   return (
@@ -89,6 +102,12 @@ export default function Home() {
                   <Icon name="camera" />
                   {sending ? "Sending your photo" : "Snap my notes"}
                 </button>
+                {sample && (
+                  <button type="button" className="button button-line w-full" disabled={sending} onClick={trySample}>
+                    <Icon name="page" />
+                    Try a sample
+                  </button>
+                )}
                 {error && (
                   <p role="alert" className="notice">
                     {error}
@@ -113,7 +132,7 @@ export default function Home() {
                   ))}
                 </fieldset>
                 <label className="flex min-h-13 items-center gap-3 rounded-full border border-line pr-2 pl-5 has-focus-visible:outline-3 has-focus-visible:outline-fg">
-                  <span className="text-muted">Language</span>
+                  <span className="shrink-0 text-muted">Notes language</span>
                   <select
                     className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-full bg-bg text-right font-semibold outline-none"
                     value={language}
@@ -144,6 +163,10 @@ export default function Home() {
             <NotesPicture className="mx-auto w-full max-w-xl" />
           </section>
 
+          <div className="mt-8">
+            <Streak />
+          </div>
+
           {notebooks.length > 0 && (
             <section className="mt-10 border-t border-line pt-8">
               <h2 className="display text-3xl">My notebooks</h2>
@@ -161,13 +184,12 @@ export default function Home() {
 }
 
 function NotebookTile({ notebook }: { notebook: Notebook }) {
-  const { id, language, thumbnail, topics, questions, answers } = notebook;
+  const { language, thumbnail, topics, questions, answers } = notebook;
   const done = questions.length > 0 && answers.length === questions.length;
-  const page = done ? "results" : questions.length > 0 ? "quiz" : "notes";
   return (
     <li>
       <Link
-        href={`/${page}?id=${encodeURIComponent(id)}`}
+        href={notebookPath(notebook)}
         className="block overflow-hidden rounded-2xl border border-line border-t-gold/40 bg-raised transition-transform duration-300 hover:-translate-y-1 active:scale-[.98]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}

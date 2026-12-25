@@ -7,8 +7,9 @@ import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotebookScreen } from "@/components/NotebookScreen";
+import { Streak } from "@/components/Streak";
 import { postJson } from "@/lib/api";
-import { notebookTitle, type Notebook } from "@/lib/storage";
+import { notebookTitle, studyFrom, type Notebook } from "@/lib/storage";
 import type { QuizResponse } from "@/lib/types";
 
 export default function ResultsPage() {
@@ -21,7 +22,8 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
   const router = useRouter();
   const [writing, setWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { id, language, text, topics, questions, answers } = notebook;
+  const { id, topics, questions, answers, lastScore } = notebook;
+  const { notes, language } = studyFrom(notebook);
   const quizPath = `/quiz?id=${encodeURIComponent(id)}`;
   const finished = questions.length > 0 && answers.length === questions.length;
 
@@ -47,13 +49,13 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
     setError(null);
     try {
       const reply = await postJson<QuizResponse>("/api/quiz", {
-        notes: text,
+        notes,
         language,
         topics: topics.map((topic) => topic.name),
         weakTopics,
         previousQuestions: questions.map((question) => question.question),
       });
-      update({ questions: reply.questions, answers: [] });
+      update({ questions: reply.questions, answers: [], lastScore: score });
       router.push(quizPath);
     } catch (problem) {
       setError((problem as Error).message);
@@ -71,7 +73,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
           </header>
           <div className="grid items-end gap-8 pt-4 lg:grid-cols-2">
             <div>
-              <p lang={language} className="text-muted">
+              <p lang={notebook.language} className="text-muted">
                 {notebookTitle(notebook)}
               </p>
               <h1 className="display mt-1 text-[7rem] leading-none sm:text-[11rem]">
@@ -86,6 +88,11 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
                   <span key={i} className={`h-4 flex-1 rounded-full border-2 ${answer.correct ? "medal border-transparent" : "border-muted"}`} />
                 ))}
               </div>
+              {lastScore !== undefined && (
+                <p className="mt-4 text-muted">
+                  Last time you got {lastScore}. {score > lastScore && "You are getting better."}
+                </p>
+              )}
             </div>
             <div className="space-y-3 lg:justify-self-end lg:text-right">
               {error && (
@@ -104,6 +111,9 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
 
       <main className="screen paper">
         <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="ink rounded-3xl bg-bg text-fg lg:col-span-2">
+            <Streak />
+          </div>
           <section>
             <h2 className="display text-3xl">What you know so far</h2>
             <ul className="mt-4 space-y-5">
@@ -145,7 +155,9 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
                   </span>
                   <div lang={language} className="min-w-0 space-y-1.5">
                     <p className="text-lg leading-snug font-semibold">{question.question}</p>
-                    <p className="text-muted">{answers[i].answer}</p>
+                    <p lang={answers[i].skipped ? "en" : undefined} className="text-muted">
+                      {answers[i].skipped ? "You did not know this one yet" : answers[i].answer}
+                    </p>
                     {!answers[i].correct && <p>{question.model_answer}</p>}
                   </div>
                 </li>

@@ -6,9 +6,11 @@ export type MarkedAnswer = {
   correct: boolean;
   probability: number;
   explanation: string | null;
+  /** The student tapped I don't know. */
+  skipped?: boolean;
 };
 
-/** One set of notes. Its id is the Document AI job id. answers[i] belongs to questions[i]. */
+/** One set of notes. Its id is the Document AI job id, or the name of a sample. answers[i] belongs to questions[i]. */
 export type Notebook = {
   id: string;
   language: LanguageCode;
@@ -17,7 +19,24 @@ export type Notebook = {
   topics: Topic[];
   questions: Question[];
   answers: MarkedAnswer[];
+  sample?: boolean;
+  /** The language to learn in, if it is not the language of the notes, with the notes put into it. */
+  talkIn?: LanguageCode;
+  translated?: string;
+  /** Right answers in the round before this one. */
+  lastScore?: number;
 };
+
+/** The notes and language that questions are written from. */
+export function studyFrom({ text, language, talkIn, translated }: Notebook): { notes: string; language: LanguageCode } {
+  return talkIn && translated ? { notes: translated, language: talkIn } : { notes: text ?? "", language };
+}
+
+/** The screen a notebook opens on. */
+export function notebookPath({ id, questions, answers }: Notebook): string {
+  const page = questions.length === 0 ? "notes" : answers.length === questions.length ? "results" : "quiz";
+  return `/${page}?id=${encodeURIComponent(id)}`;
+}
 
 const KEY = "voiceedu.notebooks";
 
