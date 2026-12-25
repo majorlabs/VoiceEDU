@@ -15,10 +15,9 @@
 
 ```
 app/
-  page.tsx               Home: language picker, Snap my notes, Try a sample
+  page.tsx               Home: Snap my notes, language picker, My notebooks
   notes/page.tsx         Reading your notes, edit box, backup reader, topics
   quiz/page.tsx          One question at a time: listen, answer, mark, explain
-  voicetest/page.tsx     Compares Saaras with English and with auto detect (for TESTS.md)
   results/page.tsx       Score, weak topics, Quiz me again, streak
   api/parse/route.ts     Document AI Parse
   api/backupread/route.ts Token Factory vision model
@@ -35,7 +34,7 @@ lib/
   languages.ts           Language list and codes
   storage.ts             localStorage helpers for notes sets, scores, streaks
 components/
-  MicButton.tsx, QuestionCard.tsx, ResultRow.tsx, LanguagePicker.tsx
+  NotebookScreen.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
 ```
 
 ## Shared API details
@@ -74,7 +73,7 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 * Parameters: `language` is the main language of the page (for example `en-IN`). `content_type` is `printed`, `handwritten` or `mixed`; any other value returns 400. `output_format` must be `md`; `markdown` returns 400.
 * Images: JPG or PNG.
 * In the app: `POST /api/parse` starts the job and returns a job id. The page then calls `GET /api/parse?jobId=...` every few seconds, so no request has to stay open while the photo is read.
-* Returns to the app: the notes as Markdown text, built from the text blocks in `getResults`, in reading order. Page headers, footers and page numbers are left out.
+* Returns to the app: the notes as plain text, built from the text blocks in `getResults`, in reading order. Page headers, footers and page numbers are left out.
 
 ### 1b. Backup reader: `/api/backupread`
 

@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { LanguagePicker } from "@/components/LanguagePicker";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { Logo } from "@/components/Logo";
+import { NotesPicture } from "@/components/NotesPicture";
 import { callApi } from "@/lib/api";
-import type { LanguageCode } from "@/lib/languages";
-import { shrinkPhoto } from "@/lib/photo";
-import { saveNotes } from "@/lib/storage";
+import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { preparePhoto } from "@/lib/photo";
+import { loadNotebooks, notebookTitle, saveNotebook, type Notebook } from "@/lib/storage";
 import type { ContentType, ParseStartResponse } from "@/lib/types";
 
 const KINDS: { value: ContentType; label: string }[] = [
@@ -18,25 +21,40 @@ const KINDS: { value: ContentType; label: string }[] = [
 export default function Home() {
   const router = useRouter();
   const picker = useRef<HTMLInputElement>(null);
+  const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [language, setLanguage] = useState<LanguageCode>("en-IN");
   const [kind, setKind] = useState<ContentType>("handwritten");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function send(photo: File) {
+  useEffect(() => {
+    const open = async () => setNotebooks(loadNotebooks());
+    open();
+  }, []);
+
+  async function send(file: File) {
     setSending(true);
     setError(null);
     try {
-      const small = await shrinkPhoto(photo).catch(() => {
+      const { photo, thumbnail } = await preparePhoto(file).catch(() => {
         throw new Error("We could not open that file. Use a JPG or PNG photo.");
       });
       const form = new FormData();
-      form.set("photo", small);
+      form.set("photo", photo);
       form.set("language", language);
       form.set("contentType", kind);
       const { jobId } = await callApi<ParseStartResponse>("/api/parse", { method: "POST", body: form });
-      saveNotes({ jobId, language, text: null });
-      router.push("/notes");
+      const saved = saveNotebook({
+        id: jobId,
+        language,
+        thumbnail,
+        text: null,
+        topics: [],
+        questions: [],
+        answers: [],
+      });
+      if (!saved) throw new Error("Your browser has no room left. Remove an old notebook, or leave private mode.");
+      router.push(`/notes?id=${encodeURIComponent(jobId)}`);
     } catch (problem) {
       setError((problem as Error).message);
       setSending(false);
@@ -44,65 +62,143 @@ export default function Home() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-4xl leading-tight text-balance">
-          Turn today&apos;s notes into a spoken quiz
-        </h1>
-        <p className="mt-2 text-ink-soft">
-          Take a photo of your notes. VoiceEDU reads the page so you can check every word.
-        </p>
-      </div>
+    <div className="screen ink">
+      <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+        <header className="py-4">
+          <Logo />
+        </header>
 
-      <LanguagePicker value={language} onChange={setLanguage} disabled={sending} />
+        <main>
+          <section className="grid items-center gap-x-10 lg:grid-cols-2">
+            <div className="py-6 lg:py-14">
+              <h1 className="text-[2.75rem] leading-[1.02] sm:text-6xl">Your notes, asked out loud</h1>
+              <p className="mt-4 max-w-md text-lg text-muted">
+                Take a photo of today&apos;s page. Hear five questions. Answer with your voice.
+              </p>
 
-      <fieldset disabled={sending}>
-        <legend className="label">My notes are</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {KINDS.map(({ value, label }) => (
-            <label
-              key={value}
-              className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-rule bg-white px-1 text-center has-checked:border-pen has-checked:font-semibold has-checked:text-pen has-focus-visible:outline-3 has-focus-visible:outline-margin-line"
-            >
+              <div className="mt-7 max-w-md space-y-3">
+                <button
+                  type="button"
+                  className="button button-solid w-full"
+                  disabled={sending}
+                  onClick={() => picker.current?.click()}
+                >
+                  <Icon name="camera" />
+                  {sending ? "Sending your photo" : "Snap my notes"}
+                </button>
+                {error && (
+                  <p role="alert" className="notice">
+                    {error}
+                  </p>
+                )}
+                <fieldset disabled={sending} className="grid grid-cols-3 rounded-full border border-line p-1">
+                  <legend className="sr-only">How your notes are written</legend>
+                  {KINDS.map(({ value, label }) => (
+                    <label
+                      key={value}
+                      className="flex min-h-11 cursor-pointer items-center justify-center rounded-full text-muted has-checked:bg-raised has-checked:font-semibold has-checked:text-fg has-focus-visible:outline-3 has-focus-visible:outline-fg"
+                    >
+                      <input
+                        type="radio"
+                        name="kind"
+                        className="sr-only"
+                        checked={kind === value}
+                        onChange={() => setKind(value)}
+                      />
+                      {label}
+                    </label>
+                  ))}
+                </fieldset>
+                <label className="flex min-h-13 items-center gap-3 rounded-full border border-line pr-2 pl-5 has-focus-visible:outline-3 has-focus-visible:outline-fg">
+                  <span className="text-muted">Language</span>
+                  <select
+                    className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-full bg-bg text-right font-semibold outline-none"
+                    value={language}
+                    disabled={sending}
+                    onChange={(event) => setLanguage(event.target.value as LanguageCode)}
+                  >
+                    {LANGUAGES.map(({ code, name, native }) => (
+                      <option key={code} value={code}>
+                        {name === native ? name : `${native} (${name})`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               <input
-                type="radio"
-                name="kind"
-                className="sr-only"
-                checked={kind === value}
-                onChange={() => setKind(value)}
+                ref={picker}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                aria-label="Photo of your notes"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) send(file);
+                }}
               />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+            </div>
+            <NotesPicture className="mx-auto w-full max-w-xl" />
+          </section>
 
-      {error && (
-        <p role="alert" className="notice">
-          {error}
-        </p>
-      )}
-
-      <input
-        ref={picker}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        aria-label="Photo of your notes"
-        onChange={(event) => {
-          const photo = event.target.files?.[0];
-          event.target.value = "";
-          if (photo) send(photo);
-        }}
-      />
-      <button
-        type="button"
-        className="button button-primary"
-        disabled={sending}
-        onClick={() => picker.current?.click()}
-      >
-        {sending ? "Sending your photo" : "Snap my notes"}
-      </button>
+          {notebooks.length > 0 && (
+            <section className="mt-10 border-t border-line pt-8">
+              <h2 className="text-2xl">My notebooks</h2>
+              <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {notebooks.map((notebook) => (
+                  <NotebookTile key={notebook.id} notebook={notebook} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </main>
+      </div>
     </div>
+  );
+}
+
+function NotebookTile({ notebook }: { notebook: Notebook }) {
+  const { id, language, thumbnail, topics, questions, answers } = notebook;
+  const done = questions.length > 0 && answers.length === questions.length;
+  const page = done ? "results" : questions.length > 0 ? "quiz" : "notes";
+  return (
+    <li>
+      <Link
+        href={`/${page}?id=${encodeURIComponent(id)}`}
+        className="block overflow-hidden rounded-2xl border border-line bg-raised hover:border-fg"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}
+        <img src={thumbnail} alt="" className="aspect-4/3 w-full object-cover object-top grayscale" />
+        <div className="space-y-2 p-3.5">
+          <p lang={language} className="line-clamp-2 font-semibold leading-snug">
+            {notebookTitle(notebook)}
+          </p>
+          {questions.length > 0 && <Marks total={questions.length} answers={answers.map((a) => a.correct)} />}
+          <p className="text-sm text-muted">
+            {done
+              ? `${answers.filter((answer) => answer.correct).length} of ${questions.length} right`
+              : questions.length > 0
+                ? "Keep going"
+                : topics.length > 0
+                  ? `${topics.length} ${topics.length === 1 ? "topic" : "topics"}`
+                  : "Ready to check"}
+          </p>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
+/** Right is filled in, wrong is an outline, still to come is a thin line. */
+function Marks({ total, answers }: { total: number; answers: boolean[] }) {
+  return (
+    <span aria-hidden className="flex gap-1.5">
+      {[...Array(total)].map((_, i) => (
+        <span
+          key={i}
+          className={`size-3 rounded-full border-2 ${i >= answers.length ? "border-line" : answers[i] ? "border-fg bg-fg" : "border-fg"}`}
+        />
+      ))}
+    </span>
   );
 }

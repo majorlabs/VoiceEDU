@@ -2,198 +2,216 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { Logo } from "@/components/Logo";
+import { NotebookScreen } from "@/components/NotebookScreen";
 import { callApi, postJson } from "@/lib/api";
-import { loadNotes, saveNotes, saveQuiz, type NotesDraft } from "@/lib/storage";
-import type { ParseStatusResponse, QuizResponse, Topic, TopicsResponse } from "@/lib/types";
+import { removeNotebook, type Notebook } from "@/lib/storage";
+import type { ParseStatusResponse, QuizResponse, TopicsResponse } from "@/lib/types";
 
 const POLL_MS = 2500;
 const GIVE_UP_MS = 3 * 60 * 1000;
 
+type Props = { notebook: Notebook; update: (changes: Partial<Notebook>) => void };
+
 export default function NotesPage() {
-  const router = useRouter();
-  const [topics, setTopics] = useState<Topic[] | null>(null);
-  const [working, setWorking] = useState(false);
-  const [quizError, setQuizError] = useState<string | null>(null);
-  const [notes, setNotes] = useState<NotesDraft | null | undefined>(undefined);
+  return (
+    <NotebookScreen>
+      {(notebook, update) =>
+        notebook.text === null ? (
+          <Reading notebook={notebook} update={update} />
+        ) : (
+          <Checking notebook={notebook} update={update} />
+        )
+      }
+    </NotebookScreen>
+  );
+}
+
+function Reading({ notebook, update }: Props) {
   const [error, setError] = useState<string | null>(null);
-  const [partial, setPartial] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const stop = new AbortController();
-
     async function read() {
-      const saved = loadNotes();
-      setNotes(saved);
-      if (!saved || saved.text !== null) return;
-
       const startedAt = Date.now();
       while (!stop.signal.aborted) {
-        const result = await callApi<ParseStatusResponse>(
-          `/api/parse?jobId=${encodeURIComponent(saved.jobId)}`,
-          { signal: stop.signal },
-        );
+        const result = await callApi<ParseStatusResponse>(`/api/parse?jobId=${encodeURIComponent(notebook.id)}`, {
+          signal: stop.signal,
+        });
         if (stop.signal.aborted) return;
-        if (result.status === "done") {
-          const ready = { ...saved, text: result.text };
-          setPartial(result.partial);
-          setNotes(ready);
-          saveNotes(ready);
-          return;
-        }
+        if (result.status === "done") return update({ text: result.text });
         if (Date.now() - startedAt > GIVE_UP_MS) {
           throw new Error("This photo is taking too long to read. Check again in a moment.");
         }
         await new Promise((resolve) => setTimeout(resolve, POLL_MS));
       }
     }
-
     read().catch((problem: Error) => {
       if (!stop.signal.aborted) setError(problem.message);
     });
     return () => stop.abort();
-  }, [attempt]);
+  }, [attempt, notebook.id, update]);
 
-  if (notes === undefined) return null;
+  return (
+    <div className="screen ink flex flex-col px-5">
+      <header className="py-4">
+        <Logo />
+      </header>
+      <main className="m-auto w-full max-w-sm pb-12 text-center">
+        <div className="relative mx-auto w-fit overflow-hidden rounded-lg">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}
+          <img
+            src={notebook.thumbnail}
+            alt="Your notes"
+            className={`max-h-[46dvh] grayscale ${error ? "opacity-40" : "opacity-80"}`}
+          />
+          {!error && (
+            <span aria-hidden className="scan-line absolute inset-x-0 h-1 bg-white shadow-[0_0_24px_8px_#fff]" />
+          )}
+        </div>
+        {error ? (
+          <div className="mt-7 space-y-3">
+            <h1 className="text-3xl">We could not read this page</h1>
+            <p role="alert" className="text-muted">
+              {error}
+            </p>
+            <button
+              type="button"
+              className="button button-solid w-full"
+              onClick={() => {
+                setError(null);
+                setAttempt((count) => count + 1);
+              }}
+            >
+              Check again
+            </button>
+            <Link href="/" className="button button-line w-full">
+              Use another photo
+            </Link>
+          </div>
+        ) : (
+          <div role="status" className="mt-7">
+            <h1 className="text-3xl">Reading your notes</h1>
+            <p className="mt-2 text-muted">This can take up to a minute.</p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
 
-  if (notes === null) {
-    return (
-      <div className="space-y-6">
-        <h1 className="font-display text-3xl">No notes yet</h1>
-        <Link href="/" className="button button-primary">
-          Snap my notes
-        </Link>
-      </div>
-    );
-  }
+function Checking({ notebook, update }: Props) {
+  const router = useRouter();
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { text, language, topics, id } = notebook;
+  const topicList = useRef<HTMLElement>(null);
 
-  if (error) {
-    return (
-      <div className="space-y-4">
-        <h1 className="font-display text-3xl">We could not read your notes</h1>
-        <p role="alert" className="notice">
-          {error}
-        </p>
-        <button
-          type="button"
-          className="button button-primary"
-          onClick={() => {
-            setError(null);
-            setAttempt((count) => count + 1);
-          }}
-        >
-          Check again
-        </button>
-        <Link href="/" className="button button-quiet">
-          Use another photo
-        </Link>
-      </div>
-    );
-  }
-
-  if (notes.text === null) {
-    return (
-      <div role="status">
-        <h1 className="font-display text-3xl">Reading your notes</h1>
-        <p className="mt-2 text-ink-soft">This can take up to a minute. Keep this page open.</p>
-        <div aria-hidden className="ruled mt-6 h-64 motion-safe:animate-pulse" />
-      </div>
-    );
-  }
-
-  function edit(text: string) {
-    if (!notes) return;
-    const edited = { ...notes, text };
-    setNotes(edited);
-    saveNotes(edited);
-    setTopics(null);
-  }
-
-  async function run(work: (text: string, language: NotesDraft["language"]) => Promise<void>) {
-    if (!notes?.text) return;
+  async function run(work: () => Promise<void>) {
     setWorking(true);
-    setQuizError(null);
+    setError(null);
     try {
-      await work(notes.text, notes.language);
+      await work();
     } catch (problem) {
-      setQuizError((problem as Error).message);
+      setError((problem as Error).message);
     }
     setWorking(false);
   }
 
   const findTopics = () =>
-    run(async (text, language) => {
-      const found = await postJson<TopicsResponse>("/api/topics", { notes: text, language });
-      setTopics(found.topics);
+    run(async () => {
+      update(await postJson<TopicsResponse>("/api/topics", { notes: text, language }));
+      // On a phone the topics sit below the notes, so bring them into view.
+      requestAnimationFrame(() => topicList.current?.scrollIntoView({ block: "start" }));
     });
 
   const startQuiz = () =>
-    run(async (text, language) => {
-      if (!topics) return;
+    run(async () => {
       const { questions } = await postJson<QuizResponse>("/api/quiz", {
         notes: text,
         language,
         topics: topics.map((topic) => topic.name),
       });
-      saveQuiz({ notes: text, language, topics, questions, answers: [] });
-      router.push("/quiz");
+      update({ questions, answers: [] });
+      router.push(`/quiz?id=${encodeURIComponent(id)}`);
     });
 
+  const found = topics.length > 0;
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="font-display text-3xl">Check your notes</h1>
-        <p className="mt-1 text-ink-soft">Fix any word that looks wrong. Your changes save as you type.</p>
+    <div className="screen paper">
+      <div className="mx-auto max-w-6xl px-5 pb-32 sm:px-8">
+        <header className="flex items-center justify-between py-4">
+          <Logo />
+          <button
+            type="button"
+            className="min-h-11 cursor-pointer px-2 font-medium text-muted underline underline-offset-4 hover:text-fg"
+            onClick={() => {
+              if (!window.confirm("Remove these notes and their scores from this device?")) return;
+              removeNotebook(id);
+              router.push("/");
+            }}
+          >
+            Remove
+          </button>
+        </header>
+
+        <main className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section>
+            <h1 className="text-4xl leading-tight">Check your notes</h1>
+            <p className="mt-1.5 text-muted">Tap any word that looks wrong and fix it.</p>
+            {text === "" && (
+              <p className="notice mt-4">We found no words in that photo. Type your notes here, or use another photo.</p>
+            )}
+            <textarea
+              aria-label="Text from your notes"
+              lang={language}
+              className="field mt-5 block field-sizing-content max-h-[56dvh] min-h-64 py-4 text-[1.0625rem] leading-7"
+              value={text ?? ""}
+              disabled={working}
+              onChange={(event) => update({ text: event.target.value, topics: [] })}
+            />
+          </section>
+
+          <section ref={topicList} aria-live="polite" className={found ? "scroll-mt-6" : "hidden lg:block"}>
+            <h2 className="text-2xl lg:mt-2.5">{found ? "You will be asked about" : "Your page"}</h2>
+            {found ? (
+              <ul lang={language} className="mt-4 divide-y divide-line border-y border-line">
+                {topics.map((topic) => (
+                  <li key={topic.name} className="py-3.5">
+                    <p className="font-semibold">{topic.name}</p>
+                    <p className="text-muted">{topic.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device
+              <img src={notebook.thumbnail} alt="Photo of your notes" className="mt-4 rounded-2xl border border-line grayscale" />
+            )}
+          </section>
+        </main>
       </div>
-      {partial && <p className="notice">Part of this page was hard to read. Fill in what is missing.</p>}
-      {notes.text === "" && (
-        <p className="notice">We found no text in that photo. Type your notes here, or use another photo.</p>
-      )}
-      <textarea
-        aria-label="Text from your notes"
-        lang={notes.language}
-        className="ruled block"
-        rows={14}
-        value={notes.text}
-        disabled={working}
-        onChange={(event) => edit(event.target.value)}
-      />
-      {topics && (
-        <section aria-live="polite">
-          <h2 className="font-display text-xl">Topics in your notes</h2>
-          <ul lang={notes.language} className="mt-2 space-y-2">
-            {topics.map((topic) => (
-              <li key={topic.name}>
-                <span className="font-semibold">{topic.name}</span>
-                <span className="block text-ink-soft">{topic.summary}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {quizError && (
-        <p role="alert" className="notice">
-          {quizError}
-        </p>
-      )}
-      {topics ? (
-        <button type="button" className="button button-primary" disabled={working} onClick={startQuiz}>
-          {working ? "Writing your questions" : "Start the quiz"}
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="button button-primary"
-          disabled={working || !notes.text.trim()}
-          onClick={findTopics}
-        >
-          {working ? "Finding your topics" : "Find my topics"}
-        </button>
-      )}
-      <Link href="/" className="button button-quiet">
-        Use another photo
-      </Link>
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-bg px-5 py-4 sm:px-8">
+        <div className="mx-auto max-w-6xl space-y-3">
+          {error && (
+            <p role="alert" className="notice">
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            className="button button-solid w-full sm:w-auto sm:min-w-72"
+            disabled={working || !text?.trim()}
+            onClick={found ? startQuiz : findTopics}
+          >
+            {found ? (working ? "Writing your questions" : "Start the quiz") : working ? "Finding the topics" : "Looks right"}
+            {!working && <Icon name="arrow" />}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

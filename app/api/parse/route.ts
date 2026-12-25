@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
     }
     return Response.json({
       status: "done",
-      text: toMarkdown(results.documents as ParsedDocument[]),
+      text: toPlainText(results.documents as ParsedDocument[]),
       partial: status === "partially_completed",
     } satisfies ParseStatusResponse);
   } catch (error) {
@@ -80,17 +80,23 @@ type ParsedDocument = {
   pages?: { blocks?: { text?: string; layout_tag?: string; reading_order?: number }[] }[];
 };
 
-function toMarkdown(documents: ParsedDocument[]): string {
+/** Plain text a student can read and edit: no Markdown signs and no table code. */
+function toPlainText(documents: ParsedDocument[]): string {
   return documents
     .flatMap((document) => document.pages ?? [])
     .flatMap((page) =>
       [...(page.blocks ?? [])].sort((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)),
     )
-    .filter((block) => block.text?.trim() && !PAGE_FURNITURE.has(block.layout_tag ?? ""))
-    .map((block) => {
-      const text = block.text!.trim();
-      const isTitle = /title|headline/.test(block.layout_tag ?? "");
-      return isTitle && !text.startsWith("#") ? `## ${text}` : text;
-    })
+    .filter((block) => !PAGE_FURNITURE.has(block.layout_tag ?? ""))
+    .map((block) =>
+      (block.text ?? "")
+        .replace(/<\/t[dh]>\s*<t[dh][^>]*>/gi, ", ")
+        .replace(/<\/tr>|<br\s*\/?>/gi, "\n")
+        .replace(/<\/?(?:table|thead|tbody|tr|td|th)\b[^>]*>/gi, "")
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/\*\*(.+?)\*\*/g, "$1")
+        .trim(),
+    )
+    .filter(Boolean)
     .join("\n\n");
 }

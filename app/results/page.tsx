@@ -3,56 +3,55 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { Logo } from "@/components/Logo";
+import { NotebookScreen } from "@/components/NotebookScreen";
 import { postJson } from "@/lib/api";
-import { loadQuiz, saveQuiz, type SavedQuiz } from "@/lib/storage";
+import { notebookTitle, type Notebook } from "@/lib/storage";
 import type { QuizResponse } from "@/lib/types";
 
 export default function ResultsPage() {
+  return (
+    <NotebookScreen>{(notebook, update) => <Results notebook={notebook} update={update} />}</NotebookScreen>
+  );
+}
+
+function Results({ notebook, update }: { notebook: Notebook; update: (changes: Partial<Notebook>) => void }) {
   const router = useRouter();
-  const [quiz, setQuiz] = useState<SavedQuiz | null | undefined>(undefined);
   const [writing, setWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { id, language, text, topics, questions, answers } = notebook;
+  const quizPath = `/quiz?id=${encodeURIComponent(id)}`;
+  const finished = questions.length > 0 && answers.length === questions.length;
 
   useEffect(() => {
-    async function open() {
-      const saved = loadQuiz();
-      if (saved && saved.answers.length < saved.questions.length) return router.replace("/quiz");
-      setQuiz(saved);
-    }
-    open();
-  }, [router]);
+    if (!finished) router.replace(quizPath);
+  }, [finished, quizPath, router]);
 
-  if (quiz === undefined) return null;
-  if (quiz === null) {
-    return (
-      <div className="space-y-6">
-        <h1 className="font-display text-3xl">No results yet</h1>
-        <Link href="/" className="button button-primary">
-          Snap my notes
-        </Link>
-      </div>
-    );
-  }
+  if (!finished) return <div className="screen ink" />;
 
-  const score = quiz.answers.filter((answer) => answer.correct).length;
-  const weakTopics = [
-    ...new Set(quiz.questions.filter((_, i) => !quiz.answers[i].correct).map((question) => question.topic)),
-  ];
+  const score = answers.filter((answer) => answer.correct).length;
+  const byTopic = topics
+    .map(({ name }) => ({
+      name,
+      marks: questions.flatMap((question, i) => (question.topic === name ? [answers[i].correct] : [])),
+    }))
+    .filter(({ marks }) => marks.length > 0);
+  const weakTopics = byTopic.filter(({ marks }) => marks.includes(false)).map(({ name }) => name);
 
   async function quizAgain() {
-    if (!quiz) return;
     setWriting(true);
     setError(null);
     try {
-      const { questions } = await postJson<QuizResponse>("/api/quiz", {
-        notes: quiz.notes,
-        language: quiz.language,
-        topics: quiz.topics.map((topic) => topic.name),
+      const reply = await postJson<QuizResponse>("/api/quiz", {
+        notes: text,
+        language,
+        topics: topics.map((topic) => topic.name),
         weakTopics,
-        previousQuestions: quiz.questions.map((question) => question.question),
+        previousQuestions: questions.map((question) => question.question),
       });
-      saveQuiz({ ...quiz, questions, answers: [] });
-      router.push("/quiz");
+      update({ questions: reply.questions, answers: [] });
+      router.push(quizPath);
     } catch (problem) {
       setError((problem as Error).message);
       setWriting(false);
@@ -60,59 +59,97 @@ export default function ResultsPage() {
   }
 
   return (
-    <div className="space-y-7">
-      <h1 className="font-display text-4xl leading-tight">
-        You got {score} out of {quiz.questions.length}
-      </h1>
-
-      {weakTopics.length > 0 && (
-        <section>
-          <h2 className="font-display text-xl">Topics to work on</h2>
-          <ul lang={quiz.language} className="mt-2 list-disc space-y-1 pl-5 marker:text-margin-line">
-            {weakTopics.map((topic) => (
-              <li key={topic}>{topic}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {error && (
-        <p role="alert" className="notice">
-          {error}
-        </p>
-      )}
-      <div className="space-y-3">
-        <button type="button" className="button button-primary" disabled={writing} onClick={quizAgain}>
-          {writing ? "Writing new questions" : weakTopics.length > 0 ? "Quiz me again on these" : "Quiz me again"}
-        </button>
-        <Link href="/" className="button button-quiet">
-          Use new notes
-        </Link>
-      </div>
-
-      <section>
-        <h2 className="font-display text-xl">Your answers</h2>
-        <ol className="mt-2 divide-y-2 divide-rule">
-          {quiz.questions.map((question, i) => (
-            <li key={question.id} className="space-y-1 py-4">
-              <p className={`font-semibold ${quiz.answers[i].correct ? "text-right-mark" : "text-wrong-mark"}`}>
-                {quiz.answers[i].correct ? "Right" : "Wrong"}
+    <div>
+      <div className="ink bg-bg text-fg">
+        <div className="mx-auto max-w-6xl px-5 pb-10 sm:px-8">
+          <header className="py-4">
+            <Logo />
+          </header>
+          <div className="grid items-end gap-8 pt-4 lg:grid-cols-2">
+            <div>
+              <p lang={language} className="text-muted">
+                {notebookTitle(notebook)}
               </p>
-              <p lang={quiz.language} className="font-semibold">
-                {question.question}
-              </p>
-              <p>
-                You said: <span lang={quiz.language}>{quiz.answers[i].answer}</span>
-              </p>
-              {!quiz.answers[i].correct && (
-                <p>
-                  Model answer: <span lang={quiz.language}>{question.model_answer}</span>
+              <h1 className="mt-1 text-[5.5rem] leading-none tracking-tighter sm:text-[9rem]">
+                {score}
+                <span className="sr-only"> out of {questions.length} right</span>
+                <span aria-hidden className="text-muted">
+                  /{questions.length}
+                </span>
+              </h1>
+              <div aria-hidden className="mt-5 flex max-w-sm gap-2">
+                {answers.map((answer, i) => (
+                  <span key={i} className={`h-4 flex-1 rounded-full border-2 border-fg ${answer.correct ? "bg-fg" : ""}`} />
+                ))}
+              </div>
+            </div>
+            <div className="space-y-3 lg:justify-self-end lg:text-right">
+              {error && (
+                <p role="alert" className="notice text-left">
+                  {error}
                 </p>
               )}
-            </li>
-          ))}
-        </ol>
-      </section>
+              <button type="button" className="button button-solid w-full sm:w-80" disabled={writing} onClick={quizAgain}>
+                {writing ? "Writing new questions" : weakTopics.length > 0 ? "Practise what I missed" : "Quiz me again"}
+                {!writing && <Icon name="arrow" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <main className="screen paper">
+        <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <section>
+            <h2 className="text-2xl">Your topics</h2>
+            <ul className="mt-4 space-y-5">
+              {byTopic.map(({ name, marks }) => {
+                const right = marks.filter(Boolean).length;
+                return (
+                  <li key={name}>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <span lang={language} className="font-semibold">
+                        {name}
+                      </span>
+                      <span className="shrink-0 text-muted">
+                        {right} of {marks.length}
+                      </span>
+                    </div>
+                    <div aria-hidden className="mt-2 h-4 overflow-hidden rounded-full border-2 border-fg">
+                      <div className="h-full bg-fg" style={{ width: `${(right / marks.length) * 100}%` }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link href="/" className="button button-line mt-8 w-full">
+              My notebooks
+            </Link>
+          </section>
+
+          <section>
+            <h2 className="text-2xl">Your answers</h2>
+            <ol className="mt-4 divide-y divide-line border-t border-line">
+              {questions.map((question, i) => (
+                <li key={question.id} className="flex gap-4 py-5">
+                  <span
+                    role="img"
+                    aria-label={answers[i].correct ? "Right" : "Wrong"}
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-fg ${answers[i].correct ? "bg-fg text-bg" : ""}`}
+                  >
+                    <Icon name={answers[i].correct ? "check" : "cross"} size={20} />
+                  </span>
+                  <div lang={language} className="min-w-0 space-y-1.5">
+                    <p className="text-lg leading-snug font-semibold">{question.question}</p>
+                    <p className="text-muted">{answers[i].answer}</p>
+                    {!answers[i].correct && <p>{question.model_answer}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }
