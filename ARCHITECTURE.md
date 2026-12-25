@@ -86,7 +86,7 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 ### 2. Split the notes into topics: `/api/topics`
 
 * Product: Sarvam 105B, model `sarvam-105b`.
-* Call: `POST /v2/chat/completions` with `response_format` set to `json_schema` and `reasoning_effort` set to `low` (or `null` to turn thinking off).
+* Call: `POST /v2/chat/completions` with `response_format` set to `json_schema` and `reasoning_effort` set to `low` (or `"none"` to turn thinking off; in our tests on Dec 25, `null` still used thinking tokens).
 * Returns: `{ "topics": [ { "name": string, "summary": string } ] }`
 
 ### 3. Write the quiz: `/api/quiz`

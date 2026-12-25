@@ -12,6 +12,7 @@ const client = new SarvamAIClient({ apiSubscriptionKey });
 const response = await client.chat.completionsV2({
   model: "sarvam-105b",
   messages: [{ role: "user", content: "Say hello to a student in one short sentence." }],
+  reasoning_effort: "none", // Turns thinking off. With null the model still thinks and can return an empty reply.
   max_tokens: 500,
 });
 
