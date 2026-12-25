@@ -4,6 +4,8 @@
 
 **Understand your notes by talking about them.**
 
+**[Try VoiceEDU](https://voiceedu.vercel.app)**
+
 VoiceEDU helps students truly learn what they are taught. Take a photo of your class notes and it talks them through with you. It asks you about each idea, listens as you explain it in your own words, and helps you with the parts you missed.
 
 ## Why it exists

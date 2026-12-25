@@ -60,6 +60,7 @@ These used real Sarvam calls, but not a real student. The notes page was typed a
 | Prism marks answers | 14 of 14 test answers marked right, once it was also given the notes |
 | Wrong answers | Two sentence explanation shown and spoken |
 | Hindi | Questions, marking and explanation came back in Hindi. Not yet checked by a Hindi speaker |
+| Live link | The full loop ran on voiceedu.vercel.app with real calls and no errors, using a typed page and a computer voice in a phone sized browser. Real handwriting and a real phone are still to be tried |
 | Usage limit | 125 calls from one address: 120 went through and 5 were stopped with a friendly message. A second address was not affected. The full loop still ran with real calls and no errors |
 | Learning first wording | The full loop ran again with real calls and no errors, using the new words on every screen |
 | Black, bone and gold design | The full loop ran again with real calls and no errors. In a phone sized browser with the processor slowed 4 times, home, quiz and results held 60 frames a second. Reduced motion shows still dust. Not yet tried on a real phone |
