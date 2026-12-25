@@ -1,21 +1,29 @@
 @import "tailwindcss";
 
-/* Black and white only. A screen is either ink (white on black) or paper (black on white). */
+/* A dark room with one light from the top left. Gold is dust and light, never text on bone. */
+:root {
+  --pale: #ebddbd;
+  --sandstone: #d2b97f;
+  --gold: #a98b52;
+  --bronze: #7a5f30;
+  --deep: #4a3820;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 .ink {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --fg: #ffffff;
-  --muted: #a6a6a6;
-  --line: #333333;
-  --raised: #171717;
+  --bg: #080706;
+  --fg: #f4efe4;
+  --muted: #a89f90;
+  --line: #3a3022;
+  --raised: #14110d;
 }
 .paper {
   color-scheme: light;
-  --bg: #ffffff;
-  --fg: #0a0a0a;
-  --muted: #5e5e5e;
-  --line: #d4d4d4;
-  --raised: #f3f3f3;
+  --bg: #f4efe4;
+  --fg: #14110d;
+  --muted: #5f574b;
+  --line: #d0c5b0;
+  --raised: #eae3d4;
 }
 
 @theme inline {
@@ -25,11 +33,15 @@
   --color-line: var(--line);
   --color-raised: var(--raised);
   --font-sans: var(--font-body);
+  --color-pale: var(--pale);
+  --color-sandstone: var(--sandstone);
+  --color-gold: var(--gold);
+  --color-bronze: var(--bronze);
   --font-hand: var(--font-handwriting);
 }
 
 html {
-  background: #0a0a0a;
+  background: #080706;
 }
 
 body {
@@ -37,11 +49,13 @@ body {
   line-height: 1.5;
 }
 
-h1,
-h2 {
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+@layer base {
+  h1,
+  h2 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
 }
 
 :focus-visible {
@@ -53,8 +67,45 @@ h2 {
   .screen {
     @apply min-h-dvh bg-bg text-fg;
   }
+  .screen.ink {
+    background-image: radial-gradient(120% 70% at 12% 0%, #4a382080, transparent 62%);
+    background-repeat: no-repeat;
+  }
+  .screen.paper {
+    background-image: linear-gradient(150deg, #fbf8f1, #f4efe4 45%, #eae3d4);
+  }
+  /* Titles, verdicts and scores. Questions stay in the body face so every script reads well. */
+  .display {
+    font-family: var(--font-display), serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  /* A sheet of ruled paper whose lines scroll with the words. */
+  .ruled {
+    background:
+      linear-gradient(90deg, transparent 2.6rem, #7a5f3066 2.6rem, #7a5f3066 calc(2.6rem + 1px), transparent calc(2.6rem + 1px)),
+      repeating-linear-gradient(transparent 0 calc(2rem - 1px), #7a5f302e calc(2rem - 1px) 2rem) local,
+      #fdfbf6;
+    line-height: 2rem;
+    box-shadow: 0 1px 1px #4a382026, 6px 14px 34px -14px #4a382059;
+  }
+  .medal {
+    background: radial-gradient(circle at 30% 25%, var(--pale), var(--sandstone) 45%, var(--gold));
+    color: #14110d;
+    box-shadow: 4px 10px 26px -8px #4a382099;
+  }
+  .hairline {
+    height: 1px;
+    transform-origin: left;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    animation: draw 0.6s var(--ease) both;
+  }
   .button {
     @apply inline-flex min-h-14 cursor-pointer items-center justify-center gap-2.5 rounded-full border-2 border-fg px-7 text-center text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-45;
+    transition: transform 0.18s var(--ease), background-color 0.18s, opacity 0.18s;
+  }
+  .button:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .button-solid {
     @apply bg-fg text-bg;
@@ -86,6 +137,17 @@ h2 {
   animation: speak 0.9s ease-in-out infinite;
 }
 
+@keyframes breathe {
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+.breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
 @keyframes scan {
   from {
     top: 0;
@@ -94,13 +156,54 @@ h2 {
     top: 100%;
   }
 }
+@keyframes uncover {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 .scan-line {
-  animation: scan 2.2s ease-in-out infinite alternate;
+  animation: scan 2.6s ease-in-out infinite alternate;
+}
+.uncover {
+  animation: uncover 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.rise {
+  animation: rise 0.6s var(--ease) both;
+}
+
+/* A right answer opens like a light from the microphone. */
+@keyframes daylight {
+  from {
+    clip-path: circle(48px at 50% calc(100% - 90px));
+  }
+  to {
+    clip-path: circle(150vmax at 50% calc(100% - 90px));
+  }
+}
+.daylight {
+  animation: daylight 0.7s var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .speaking > span,
-  .scan-line {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

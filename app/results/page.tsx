@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotebookScreen } from "@/components/NotebookScreen";
@@ -23,6 +24,8 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
   const { id, language, text, topics, questions, answers } = notebook;
   const quizPath = `/quiz?id=${encodeURIComponent(id)}`;
   const finished = questions.length > 0 && answers.length === questions.length;
+
+  const bands = useMemo(() => answers.map((answer) => answer.correct), [answers]);
 
   useEffect(() => {
     if (!finished) router.replace(quizPath);
@@ -60,8 +63,9 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
 
   return (
     <div>
-      <div className="ink bg-bg text-fg">
-        <div className="mx-auto max-w-6xl px-5 pb-10 sm:px-8">
+      <div className="ink relative overflow-hidden bg-bg bg-[radial-gradient(120%_90%_at_12%_0%,#4a3820b0,transparent_65%)] text-fg">
+        <Dust state="settle" bands={bands} />
+        <div className="relative mx-auto max-w-6xl px-5 pb-36 sm:px-8">
           <header className="py-4">
             <Logo />
           </header>
@@ -70,16 +74,16 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
               <p lang={language} className="text-muted">
                 {notebookTitle(notebook)}
               </p>
-              <h1 className="mt-1 text-[5.5rem] leading-none tracking-tighter sm:text-[9rem]">
+              <h1 className="display mt-1 text-[7rem] leading-none sm:text-[11rem]">
                 {score}
                 <span className="sr-only"> out of {questions.length} right</span>
-                <span aria-hidden className="text-muted">
+                <span aria-hidden className="text-gold">
                   /{questions.length}
                 </span>
               </h1>
               <div aria-hidden className="mt-5 flex max-w-sm gap-2">
                 {answers.map((answer, i) => (
-                  <span key={i} className={`h-4 flex-1 rounded-full border-2 border-fg ${answer.correct ? "bg-fg" : ""}`} />
+                  <span key={i} className={`h-4 flex-1 rounded-full border-2 ${answer.correct ? "medal border-transparent" : "border-muted"}`} />
                 ))}
               </div>
             </div>
@@ -101,7 +105,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
       <main className="screen paper">
         <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section>
-            <h2 className="text-2xl">Your topics</h2>
+            <h2 className="display text-3xl">Your topics</h2>
             <ul className="mt-4 space-y-5">
               {byTopic.map(({ name, marks }) => {
                 const right = marks.filter(Boolean).length;
@@ -115,8 +119,8 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
                         {right} of {marks.length}
                       </span>
                     </div>
-                    <div aria-hidden className="mt-2 h-4 overflow-hidden rounded-full border-2 border-fg">
-                      <div className="h-full bg-fg" style={{ width: `${(right / marks.length) * 100}%` }} />
+                    <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
+                      <div className="h-full rounded-full bg-bronze" style={{ width: `${(right / marks.length) * 100}%` }} />
                     </div>
                   </li>
                 );
@@ -128,14 +132,14 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
           </section>
 
           <section>
-            <h2 className="text-2xl">Your answers</h2>
+            <h2 className="display text-3xl">Your answers</h2>
             <ol className="mt-4 divide-y divide-line border-t border-line">
               {questions.map((question, i) => (
                 <li key={question.id} className="flex gap-4 py-5">
                   <span
                     role="img"
                     aria-label={answers[i].correct ? "Right" : "Wrong"}
-                    className={`flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-fg ${answers[i].correct ? "bg-fg text-bg" : ""}`}
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-full ${answers[i].correct ? "medal" : "border-2 border-fg"}`}
                   >
                     <Icon name={answers[i].correct ? "check" : "cross"} size={20} />
                   </span>

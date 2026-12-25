@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotesPicture } from "@/components/NotesPicture";
@@ -62,8 +63,9 @@ export default function Home() {
   }
 
   return (
-    <div className="screen ink">
-      <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+    <div className="screen ink relative overflow-hidden">
+      <Dust state={sending ? "gather" : "drift"} />
+      <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8">
         <header className="py-4">
           <Logo />
         </header>
@@ -71,14 +73,15 @@ export default function Home() {
         <main>
           <section className="grid items-center gap-x-10 lg:grid-cols-2">
             <div className="py-6 lg:py-14">
-              <h1 className="text-[2.75rem] leading-[1.02] sm:text-6xl">Your notes, asked out loud</h1>
+              <h1 className="display text-[2.7rem] leading-[1.04] sm:text-6xl">Turn your class notes into a quiz that talks to you</h1>
               <p className="mt-4 max-w-md text-lg text-muted">
-                Take a photo of today&apos;s page. Hear five questions. Answer with your voice.
+                Get ready for your next test. Take a photo of your notes, answer the questions out loud, and find out what you still need to learn.
               </p>
 
               <div className="mt-7 max-w-md space-y-3">
                 <button
                   type="button"
+                  data-dust
                   className="button button-solid w-full"
                   disabled={sending}
                   onClick={() => picker.current?.click()}
@@ -143,7 +146,7 @@ export default function Home() {
 
           {notebooks.length > 0 && (
             <section className="mt-10 border-t border-line pt-8">
-              <h2 className="text-2xl">My notebooks</h2>
+              <h2 className="display text-3xl">My notebooks</h2>
               <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {notebooks.map((notebook) => (
                   <NotebookTile key={notebook.id} notebook={notebook} />
@@ -165,10 +168,10 @@ function NotebookTile({ notebook }: { notebook: Notebook }) {
     <li>
       <Link
         href={`/${page}?id=${encodeURIComponent(id)}`}
-        className="block overflow-hidden rounded-2xl border border-line bg-raised hover:border-fg"
+        className="block overflow-hidden rounded-2xl border border-line border-t-gold/40 bg-raised transition-transform duration-300 hover:-translate-y-1 active:scale-[.98]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}
-        <img src={thumbnail} alt="" className="aspect-4/3 w-full object-cover object-top grayscale" />
+        <img src={thumbnail} alt="" className="aspect-4/3 w-full object-cover object-top [filter:grayscale(1)_sepia(.18)] [mask-image:linear-gradient(#000_55%,transparent)]" />
         <div className="space-y-2 p-3.5">
           <p lang={language} className="line-clamp-2 font-semibold leading-snug">
             {notebookTitle(notebook)}
@@ -196,7 +199,7 @@ function Marks({ total, answers }: { total: number; answers: boolean[] }) {
       {[...Array(total)].map((_, i) => (
         <span
           key={i}
-          className={`size-3 rounded-full border-2 ${i >= answers.length ? "border-line" : answers[i] ? "border-fg bg-fg" : "border-fg"}`}
+          className={`size-3 rounded-full border-2 ${i >= answers.length ? "border-line" : answers[i] ? "medal border-transparent" : "border-muted"}`}
         />
       ))}
     </span>

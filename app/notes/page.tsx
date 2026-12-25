@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotebookScreen } from "@/components/NotebookScreen";
@@ -56,25 +57,30 @@ function Reading({ notebook, update }: Props) {
   }, [attempt, notebook.id, update]);
 
   return (
-    <div className="screen ink flex flex-col px-5">
-      <header className="py-4">
+    <div className="screen ink relative flex flex-col overflow-hidden px-5">
+      <Dust state={error ? "drift" : "scan"} />
+      <header className="relative py-4">
         <Logo />
       </header>
-      <main className="m-auto w-full max-w-sm pb-12 text-center">
+      <main className="relative m-auto w-full max-w-sm pb-12 text-center">
         <div className="relative mx-auto w-fit overflow-hidden rounded-lg">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}
           <img
             src={notebook.thumbnail}
             alt="Your notes"
-            className={`max-h-[46dvh] grayscale ${error ? "opacity-40" : "opacity-80"}`}
+            className="max-h-[46dvh] [filter:brightness(.4)_sepia(.3)]"
           />
           {!error && (
-            <span aria-hidden className="scan-line absolute inset-x-0 h-1 bg-white shadow-[0_0_24px_8px_#fff]" />
+            // eslint-disable-next-line @next/next/no-img-element -- the lit copy, uncovered as the light passes
+            <img src={notebook.thumbnail} alt="" className="uncover absolute inset-0 size-full [filter:sepia(.18)]" />
+          )}
+          {!error && (
+            <span aria-hidden data-dust className="scan-line absolute inset-x-0 h-px bg-pale shadow-[0_0_44px_14px_var(--sandstone)]" />
           )}
         </div>
         {error ? (
           <div className="mt-7 space-y-3">
-            <h1 className="text-3xl">We could not read this page</h1>
+            <h1 className="display text-4xl">We could not read this page</h1>
             <p role="alert" className="text-muted">
               {error}
             </p>
@@ -94,7 +100,7 @@ function Reading({ notebook, update }: Props) {
           </div>
         ) : (
           <div role="status" className="mt-7">
-            <h1 className="text-3xl">Reading your notes</h1>
+            <h1 className="display text-4xl">Reading your notes</h1>
             <p className="mt-2 text-muted">This can take up to a minute.</p>
           </div>
         )}
@@ -160,7 +166,7 @@ function Checking({ notebook, update }: Props) {
 
         <main className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section>
-            <h1 className="text-4xl leading-tight">Check your notes</h1>
+            <h1 className="display text-5xl leading-tight">Check your notes</h1>
             <p className="mt-1.5 text-muted">Tap any word that looks wrong and fix it.</p>
             {text === "" && (
               <p className="notice mt-4">We found no words in that photo. Type your notes here, or use another photo.</p>
@@ -168,7 +174,7 @@ function Checking({ notebook, update }: Props) {
             <textarea
               aria-label="Text from your notes"
               lang={language}
-              className="field mt-5 block field-sizing-content max-h-[56dvh] min-h-64 py-4 text-[1.0625rem] leading-7"
+              className="ruled mt-5 block field-sizing-content max-h-[56dvh] min-h-64 w-full rounded-md pr-4 pl-14 text-[1.0625rem]"
               value={text ?? ""}
               disabled={working}
               onChange={(event) => update({ text: event.target.value, topics: [] })}
@@ -176,19 +182,22 @@ function Checking({ notebook, update }: Props) {
           </section>
 
           <section ref={topicList} aria-live="polite" className={found ? "scroll-mt-6" : "hidden lg:block"}>
-            <h2 className="text-2xl lg:mt-2.5">{found ? "You will be asked about" : "Your page"}</h2>
+            <h2 className="display text-3xl lg:mt-2.5">{found ? "You will be asked about" : "Your page"}</h2>
             {found ? (
-              <ul lang={language} className="mt-4 divide-y divide-line border-y border-line">
-                {topics.map((topic) => (
-                  <li key={topic.name} className="py-3.5">
+              <ul lang={language} className="mt-4">
+                {topics.map((topic, i) => (
+                  <li key={topic.name}>
+                    <div className="hairline" style={{ animationDelay: `${i * 90}ms` }} />
+                    <div className="rise py-4" style={{ animationDelay: `${120 + i * 90}ms` }}>
                     <p className="font-semibold">{topic.name}</p>
                     <p className="text-muted">{topic.summary}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device
-              <img src={notebook.thumbnail} alt="Photo of your notes" className="mt-4 rounded-2xl border border-line grayscale" />
+              <img src={notebook.thumbnail} alt="Photo of your notes" className="mt-4 rounded-2xl border border-line sepia-[.18]" />
             )}
           </section>
         </main>

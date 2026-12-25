@@ -53,6 +53,8 @@ export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message:
     };
     if (!mounted.current) return release();
 
+    // Some phones start this paused, which would leave the wave flat.
+    context.resume().catch(() => {});
     const node = context.createAnalyser();
     node.fftSize = 256;
     context.createMediaStreamSource(stream).connect(node);
@@ -71,7 +73,14 @@ export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message:
       onRecorded(new Blob(chunks, { type: active.mimeType }));
     };
     recorder.current = active;
-    active.start();
+    try {
+      active.start();
+    } catch {
+      release();
+      setState("idle");
+      onError("Recording did not start. Try again, or type your answer.");
+      return;
+    }
     setAnalyser(node);
     setSecondsLeft(MAX_SECONDS);
     setState("recording");

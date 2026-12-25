@@ -32,12 +32,14 @@ export function Waveform({ speaking, analyser }: { speaking: boolean; analyser: 
   }, [analyser]);
 
   return (
-    <div ref={box} aria-hidden className={`flex h-24 items-center gap-1.5 ${speaking ? "speaking" : ""}`}>
+    <div ref={box} data-dust aria-hidden className={`flex h-24 items-center gap-1.5 ${speaking ? "speaking" : ""}`}>
       {[...Array(BARS)].map((_, i) => (
         <span
           key={i}
-          className="w-1.5 rounded-full bg-fg"
-          style={{ height: `${shape(i) * 100}%`, transform: REST, animationDelay: `${-((i * 37) % 90) / 100}s` }}
+          className="w-1.5 rounded-full"
+          style={{ height: `${shape(i) * 100}%`, transform: REST,
+            background: `color-mix(in oklab, var(--sandstone) ${Math.round(Math.abs(i / (BARS - 1) - 0.5) * 200)}%, var(--fg))`,
+            animationDelay: `${-((i * 37) % 90) / 100}s` }}
         />
       ))}
     </div>

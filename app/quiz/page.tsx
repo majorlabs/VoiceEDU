@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Dust, type DustState } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { NotebookScreen } from "@/components/NotebookScreen";
 import { Waveform } from "@/components/Waveform";
@@ -22,9 +23,12 @@ export default function QuizPage() {
   );
 }
 
+type Scene = { state: DustState; analyser: AnalyserNode | null };
+
 function Quiz({ notebook, onMarked }: { notebook: Notebook; onMarked: (answers: MarkedAnswer[]) => void }) {
   const router = useRouter();
   const [index, setIndex] = useState(notebook.answers.length);
+  const [scene, setScene] = useState<Scene>({ state: "drift", analyser: null });
   const id = encodeURIComponent(notebook.id);
   const total = notebook.questions.length;
   const elsewhere = total === 0 ? `/notes?id=${id}` : index >= total ? `/results?id=${id}` : null;
@@ -35,24 +39,30 @@ function Quiz({ notebook, onMarked }: { notebook: Notebook; onMarked: (answers: 
 
   if (elsewhere) return <div className="screen ink" />;
   return (
-    <Round
-      key={index}
-      notebook={notebook}
-      index={index}
-      onMarked={(answer) => onMarked([...notebook.answers.slice(0, index), answer])}
-      onNext={() => setIndex(index + 1)}
-    />
+    <div className="relative overflow-hidden">
+      <Round
+        key={index}
+        notebook={notebook}
+        index={index}
+        onScene={setScene}
+        onMarked={(answer) => onMarked([...notebook.answers.slice(0, index), answer])}
+        onNext={() => (index + 1 === total ? router.push(`/results?id=${id}`) : setIndex(index + 1))}
+      />
+      <Dust {...scene} />
+    </div>
   );
 }
 
 function Round({
   notebook,
   index,
+  onScene,
   onMarked,
   onNext,
 }: {
   notebook: Notebook;
   index: number;
+  onScene: (scene: Scene) => void;
   onMarked: (answer: MarkedAnswer) => void;
   onNext: () => void;
 }) {
@@ -60,13 +70,15 @@ function Round({
   const question = questions[index];
   const [answer, setAnswer] = useState("");
   const [answering, setAnswering] = useState(false);
-  const [busy, setBusy] = useState<"listening" | "marking" | null>(null);
+  const [busy, setBusy] = useState<"listening" | "marking" | "explaining" | null>(null);
   const [marked, setMarked] = useState<MarkedAnswer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const player = useRef<HTMLAudioElement | null>(null);
   const audio = useRef(new Map<string, string>());
   const latest = useRef<string | null>(null);
+  const openedAt = useRef(0);
+  const here = useRef(true);
 
   const hush = useCallback(() => {
     latest.current = null;
@@ -90,6 +102,8 @@ function Round({
           player.current.onplaying = () => setSpeaking(true);
           player.current.onpause = () => setSpeaking(false);
         }
+        player.current.pause();
+        setSpeaking(false);
         player.current.src = url;
         await player.current.play();
       } catch (problem) {
@@ -105,9 +119,12 @@ function Round({
 
   useEffect(() => {
     const urls = audio.current;
+    openedAt.current = Date.now();
+    here.current = true;
     const timer = setTimeout(() => speak(question.question));
     return () => {
       clearTimeout(timer);
+      here.current = false;
       hush();
       urls.forEach((url) => URL.revokeObjectURL(url));
       urls.clear();
@@ -135,6 +152,20 @@ function Round({
   const recorder = useRecorder(listen, setError);
   const recording = recorder.state === "recording";
 
+  const state: DustState = marked
+    ? marked.correct
+      ? "right"
+      : "wrong"
+    : busy
+      ? "gather"
+      : recording
+        ? "listen"
+        : speaking
+          ? "speak"
+          : "drift";
+  const { analyser } = recorder;
+  useEffect(() => onScene({ state, analyser }), [analyser, onScene, state]);
+
   async function mark() {
     hush();
     setBusy("marking");
@@ -142,18 +173,20 @@ function Round({
     const facts = { notes: notebook.text, question: question.question, modelAnswer: question.model_answer, answer };
     try {
       const { correct, probability } = await postJson<MarkResponse>("/api/mark", facts);
-      let explanation: string | null = null;
-      if (!correct) {
-        // The mark still counts if the explanation fails. The right answer is shown either way.
-        explanation = await postJson<ExplainResponse>("/api/explain", { ...facts, language }).then(
-          (reply) => reply.explanation,
-          () => null,
-        );
-      }
-      const result = { answer, correct, probability, explanation };
+      const result: MarkedAnswer = { answer, correct, probability, explanation: null };
       setMarked(result);
       onMarked(result);
-      if (explanation) speak(explanation);
+      if (correct) return;
+      // The mark shows straight away. If the explanation fails, the good answer is still on screen.
+      setBusy("explaining");
+      const explanation = await postJson<ExplainResponse>("/api/explain", { ...facts, language }).then(
+        (reply) => reply.explanation,
+        () => null,
+      );
+      if (!explanation || !here.current) return;
+      setMarked({ ...result, explanation });
+      onMarked({ ...result, explanation });
+      speak(explanation);
     } catch (problem) {
       setError((problem as Error).message);
     } finally {
@@ -164,8 +197,8 @@ function Round({
   const marks = marked ? [...notebook.answers.slice(0, index), marked] : notebook.answers.slice(0, index);
 
   return (
-    // A right answer fills the whole screen with white. Everything else stays black.
-    <div className={`screen flex flex-col transition-colors duration-300 ${marked?.correct ? "paper" : "ink"}`}>
+    // A right answer lights the whole screen. Everything else stays dark.
+    <div className={`screen flex flex-col ${marked?.correct ? "paper daylight" : "ink"}`}>
       <header className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 pt-4">
         <Link href="/" aria-label="Leave the quiz" className="-ml-2 flex size-11 items-center justify-center rounded-full">
           <Icon name="cross" />
@@ -174,7 +207,7 @@ function Round({
           {questions.map((item, i) => (
             <span
               key={item.id}
-              className={`h-3 flex-1 rounded-full border-2 ${i < marks.length ? (marks[i].correct ? "border-fg bg-fg" : "border-fg") : i === index ? "border-muted" : "border-line"}`}
+              className={`h-3 flex-1 rounded-full border-2 ${i < marks.length ? (marks[i].correct ? "border-gold bg-gold" : "border-fg") : i === index ? "border-muted" : "border-line"}`}
             />
           ))}
         </div>
@@ -184,16 +217,18 @@ function Round({
         <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6">
           <div role="status" className="flex-1 py-8">
             <span
-              className={`flex size-20 items-center justify-center rounded-full border-4 border-fg ${marked.correct ? "bg-fg text-bg" : ""}`}
+              data-dust={marked.correct || undefined}
+              className={`rise flex size-20 items-center justify-center rounded-full ${marked.correct ? "medal" : "border-2 border-fg"}`}
             >
               <Icon name={marked.correct ? "check" : "cross"} size={44} />
             </span>
-            <h1 className="mt-5 text-5xl">{marked.correct ? "That's right" : "Not quite"}</h1>
+            <h1 className="display mt-5 text-6xl">{marked.correct ? "That's right" : "Not quite"}</h1>
             <p className="mt-1.5 text-muted">
               We are {Math.round((marked.correct ? marked.probability : 1 - marked.probability) * 100)}% sure
             </p>
+            {busy === "explaining" && <p className="mt-6 animate-pulse text-xl text-muted">Working out how to explain it</p>}
             {marked.explanation && (
-              <p lang={language} className="mt-6 text-xl leading-relaxed">
+              <p lang={language} className="rise mt-6 text-xl leading-relaxed">
                 {marked.explanation}
               </p>
             )}
@@ -202,7 +237,7 @@ function Round({
                 <dt className="text-sm text-muted">You said</dt>
                 <dd lang={language}>{marked.answer}</dd>
               </div>
-              <div className="py-3.5">
+              <div className="-mx-3 rounded-xl bg-linear-to-br from-gold/25 to-transparent px-3 py-3.5">
                 <dt className="text-sm text-muted">A good answer</dt>
                 <dd lang={language}>{question.model_answer}</dd>
               </div>
@@ -232,7 +267,7 @@ function Round({
         </main>
       ) : (
         <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6">
-          <div className="flex flex-1 flex-col justify-center py-6">
+          <div className="rise flex flex-1 flex-col justify-center py-6">
             <p lang={language} className="text-muted">
               {question.topic}
             </p>
@@ -268,7 +303,7 @@ function Round({
                   onChange={(event) => setAnswer(event.target.value)}
                 />
               </label>
-              <button type="submit" className="button button-solid w-full" disabled={!!busy || !answer.trim()}>
+              <button type="submit" data-dust className="button button-solid w-full" disabled={!!busy || !answer.trim()}>
                 {busy ? "Checking" : "Check my answer"}
               </button>
               <button
@@ -306,6 +341,8 @@ function Round({
                   disabled={!!busy || recorder.state === "starting"}
                   className="flex size-24 cursor-pointer items-center justify-center rounded-full bg-fg text-bg disabled:opacity-45"
                   onClick={() => {
+                    // The Next button sat here a moment ago, so ignore the second half of a double tap.
+                    if (Date.now() - openedAt.current < 300) return;
                     if (recording) return recorder.stop();
                     hush();
                     setError(null);

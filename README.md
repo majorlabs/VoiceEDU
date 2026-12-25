@@ -1,8 +1,10 @@
 # VoiceEDU
 
-**Snap your notes. Hear the quiz. Answer out loud.**
+![VoiceEDU: a page of class notes beside a phone asking a question about it](app/opengraph-image.jpg)
 
-VoiceEDU turns a photo of your class notes into a spoken quiz. It reads the page, asks you five questions out loud, listens to your answers, and explains what you missed.
+**Turn your class notes into a quiz that talks to you.**
+
+VoiceEDU helps students get ready for tests. Take a photo of your notes, and it asks you five questions about them out loud. You answer with your voice. It checks each answer and explains what you got wrong, so you know what you still need to learn.
 
 ## Why it exists
 

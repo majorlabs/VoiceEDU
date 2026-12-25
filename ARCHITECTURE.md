@@ -34,7 +34,7 @@ lib/
   languages.ts           Language list and codes
   storage.ts             localStorage helpers for notes sets, scores, streaks
 components/
-  NotebookScreen.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
+  NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
 ```
 
 ## Shared API details
