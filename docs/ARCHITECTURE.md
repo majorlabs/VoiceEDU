@@ -191,7 +191,7 @@ Photo
 | Parse is slow | Parse right after upload and show Reading your notes; cache the result |
 | Saaras mishears an answer | Show the transcript with Try again; Type my answer is on every question |
 | Answer longer than 30 seconds | The recorder stops at 30 seconds and tells the student |
-| 105B returns broken JSON | Strict `json_schema` output; on a failure, ask again up to three times in all, then show a friendly error |
+| 105B returns broken JSON | Strict `json_schema` output on one line, stopped at the first blank line; on a failure, ask again up to five times in all, then show a friendly error |
 | Credits run out (HTTP 402) | Show a clear message; do not retry. Cached notes and audio still replay |
 | Rate limit (HTTP 429) | Wait and retry once |
 | One visitor makes too many calls | `proxy.ts` stops them after 1500 calls in 10 minutes, which leaves room for a class on one school network. The count is kept in server memory, so it slows misuse but is not exact |

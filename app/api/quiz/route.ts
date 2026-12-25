@@ -11,6 +11,8 @@ const YES_OR_NO = /(^|, )(is|are|was|were|can|could|do|does|did|will|would|shoul
 
 const MAX_ROUNDS = 3;
 
+type Draft = Omit<Question, "id">;
+
 /** Writes 5 questions with Sarvam 105B, and has Sarvam Prism check each one against the notes. */
 export async function POST(request: Request) {
   const body = await readJson(request);
@@ -23,9 +25,9 @@ export async function POST(request: Request) {
   const weakTopics = textList(body.weakTopics, 6) ?? [];
   const asked = textList(body.previousQuestions, 10) ?? [];
 
-  async function write(): Promise<Question[]> {
+  async function write(): Promise<Draft[]> {
     let replies = 0;
-    const { questions } = await askSarvam<QuizResponse>(
+    const { questions } = await askSarvam<{ questions: Draft[] }>(
       quizTask,
       { notes, topics, weak_topics: weakTopics, previous_questions: asked, language: languageName(language) },
       (reply) =>
@@ -40,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const checked: { item: Question; score: number }[] = [];
+    const checked: { item: Draft; score: number }[] = [];
     const good = () => checked.filter(({ score }) => score >= 0.5);
     for (let round = 0; round < MAX_ROUNDS && good().length < QUESTION_COUNT; round++) {
       const written = await write().catch((error) => {
@@ -67,7 +69,7 @@ export async function POST(request: Request) {
 }
 
 /** How sure Sarvam Prism is, from 0 to 1, that the notes back the answer to this question. */
-async function support(notes: string, { question, model_answer }: Question): Promise<number> {
+async function support(notes: string, { question, model_answer }: Draft): Promise<number> {
   try {
     const { answers } = await sarvam().decisions.create({
       model: "sarvam-prism",

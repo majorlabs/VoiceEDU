@@ -31,9 +31,8 @@ Rules:
         items: {
           type: "object",
           additionalProperties: false,
-          required: ["id", "topic", "kind", "question", "model_answer"],
+          required: ["topic", "kind", "question", "model_answer"],
           properties: {
-            id: { type: "string" },
             topic: { type: "string" },
             kind: { type: "string", enum: ["recall", "apply"] },
             question: { type: "string" },
