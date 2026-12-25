@@ -134,9 +134,12 @@ To put your own copy online, import the repo into [Vercel](https://vercel.com/ne
 
 ## What comes next
 
-* **Try a sample**, so anyone can start with a ready page of notes
 * **Buttons and menus in all 11 languages**
 * **A card to share** your score and your streak
+
+## Sample notes
+
+No notes near you? Tap **Try a sample** and start with a real page about Mercury and Venus. The photo is from [GNHK: A Dataset for English Handwriting in the Wild](https://goodnotes.com/gnhk) by Alex W. C. Lee, Jonathan Chung and Marco Lee, shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We made it smaller.
 
 ## Read more
 

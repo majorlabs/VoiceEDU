@@ -1,11 +1,11 @@
-import { MAX_NOTES, readJson, textField } from "@/lib/ask";
+import { MAX_STUDY, readJson, textField } from "@/lib/ask";
 import { badRequest, sarvam, sarvamFailure } from "@/lib/sarvam";
 import type { MarkResponse } from "@/lib/types";
 
 /** Marks one answer with Sarvam Prism. */
 export async function POST(request: Request) {
   const body = await readJson(request);
-  const notes = textField(body.notes, MAX_NOTES);
+  const notes = textField(body.notes, MAX_STUDY);
   const question = textField(body.question, 1000);
   const modelAnswer = textField(body.modelAnswer, 1000);
   const answer = textField(body.answer, 2000);

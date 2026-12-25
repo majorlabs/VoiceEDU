@@ -1,4 +1,4 @@
-import { askSarvam, MAX_NOTES, readJson, textField } from "@/lib/ask";
+import { askSarvam, MAX_STUDY, readJson, textField } from "@/lib/ask";
 import { isLanguageCode, languageName } from "@/lib/languages";
 import { topicsTask } from "@/lib/prompts/topics";
 import { badRequest, sarvamFailure } from "@/lib/sarvam";
@@ -7,7 +7,7 @@ import type { TopicsResponse } from "@/lib/types";
 /** Splits the notes into topics with Sarvam 105B. */
 export async function POST(request: Request) {
   const body = await readJson(request);
-  const notes = textField(body.notes, MAX_NOTES);
+  const notes = textField(body.notes, MAX_STUDY);
   if (!notes) return badRequest("Add some notes first. Very long notes need to be split up.");
   if (!isLanguageCode(body.language)) return badRequest("Pick the language of your notes.");
 

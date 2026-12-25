@@ -9,7 +9,7 @@
 | Sarvam calls | The `sarvamai` npm package, or `fetch` to the REST API, only inside API routes | The key never reaches the browser |
 | Recording | Browser MediaRecorder, WebM audio, 30 seconds max | Saaras REST takes up to 30 seconds per clip |
 | Storage | Browser localStorage | No database or sign in to build; caches parsed notes and audio so replays cost no credits |
-| Sample data | Two sample notes photos in `public/samples` (English and Hindi), with the text Document AI read from them in `lib/samples.ts`. The button appears once the photos are in place | Anyone can try a quiz in one minute |
+| Sample data | One real photo of handwritten notes in `public/samples`, with the text Document AI read from it in `lib/samples.ts`. Other languages start from the same page, translated by Mayura | Anyone can try a quiz in one minute |
 
 ## Components
 

@@ -29,9 +29,11 @@ export type Notebook = {
   lastScore?: number;
 };
 
-/** The notes and language that questions are written from. */
+/** The notes and language that questions are written from. A translation keeps the original beside it, to settle any wrong word. */
 export function studyFrom({ text, language, talkIn, translated }: Notebook): { notes: string; language: LanguageCode } {
-  return talkIn && translated ? { notes: translated, language: talkIn } : { notes: text ?? "", language };
+  return talkIn && translated
+    ? { notes: `${text}\n\n${translated}`, language: talkIn }
+    : { notes: text ?? "", language };
 }
 
 /** The screen a notebook opens on. */

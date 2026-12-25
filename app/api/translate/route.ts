@@ -1,13 +1,14 @@
 import { MAX_NOTES, readJson, textField } from "@/lib/ask";
-import { isLanguageCode } from "@/lib/languages";
+import { isLanguageCode, type LanguageCode } from "@/lib/languages";
 import { badRequest, sarvam, sarvamFailure } from "@/lib/sarvam";
 import type { TranslateResponse } from "@/lib/types";
 
 // Mayura takes 1,000 characters at a time. A little room is left for safety.
 const CHUNK = 900;
 const AT_ONCE = 2;
+const DIVIDER = " | ";
 
-/** Translates the notes with Mayura, one paragraph at a time so the layout stays the same. */
+/** Translates the notes with Mayura and keeps every line in its place. */
 export async function POST(request: Request) {
   const body = await readJson(request);
   const text = textField(body.text, MAX_NOTES);
@@ -16,37 +17,80 @@ export async function POST(request: Request) {
   if (!isLanguageCode(from) || !isLanguageCode(to)) return badRequest("Pick a language.");
 
   const lines = text.split("\n").map((line) => splitLine(line.trim()));
+  // A piece with no letters, such as a sum, stays as it is.
   const pieces = lines.flat();
-  const translated: string[] = [];
+  const words = pieces.filter((piece) => /\p{L}/u.test(piece));
+  const done = new Map<string, string>();
+
   try {
-    for (let i = 0; i < pieces.length; i += AT_ONCE) {
-      const replies = await Promise.all(
-        pieces.slice(i, i + AT_ONCE).map(async (input) => {
-          // A line with no letters, such as a sum, stays as it is.
-          if (!/\p{L}/u.test(input)) return input;
-          const reply = await sarvam().text.translate(
-            {
-              input,
-              source_language_code: from,
-              target_language_code: to,
-              model: "mayura:v1",
-              mode: "formal",
-            },
-            // Long notes need many calls, so wait out the rate limit instead of losing the work.
-            { maxRetries: 4 },
-          );
-          return reply.translated_text;
-        }),
-      );
-      translated.push(...replies);
-    }
+    await eachPair(group([...new Set(words)]), async (inputs) => {
+      const outputs = (await translate(inputs.join(DIVIDER), from, to)).split("|").map((output) => output.trim());
+      if (outputs.length !== inputs.length) return;
+      inputs.forEach((input, i) => {
+        if (outputs[i] && sameNumbers(input, outputs[i])) done.set(input, outputs[i]);
+      });
+    });
+    // Lines that came back joined up, or with a changed number, are translated again by themselves.
+    await eachPair(
+      [...new Set(words)].filter((word) => !done.has(word)),
+      async (word) => {
+        done.set(word, await translate(word, from, to));
+      },
+    );
   } catch (error) {
     return sarvamFailure("translate", error);
   }
 
-  let next = 0;
-  const result = lines.map((line) => line.map(() => translated[next++]).join(" ")).join("\n");
+  const result = lines.map((line) => line.map((piece) => done.get(piece) ?? piece).join(" ")).join("\n");
   return Response.json({ text: result } satisfies TranslateResponse);
+}
+
+async function translate(input: string, from: LanguageCode, to: LanguageCode): Promise<string> {
+  const reply = await sarvam().text.translate(
+    { input, source_language_code: from, target_language_code: to, model: "mayura:v1", mode: "formal" },
+    // Long notes need several calls, so wait out the rate limit instead of losing the work.
+    { maxRetries: 4 },
+  );
+  return reply.translated_text;
+}
+
+async function eachPair<T>(items: T[], work: (item: T) => Promise<void>) {
+  for (let i = 0; i < items.length; i += AT_ONCE) await Promise.all(items.slice(i, i + AT_ONCE).map(work));
+}
+
+/** Puts short lines together, so that a page needs a few calls and Mayura sees the lines around each one. */
+function group(pieces: string[]): string[][] {
+  const groups: string[][] = [];
+  let size = Infinity;
+  for (const piece of pieces) {
+    // A line that has the divider in it would be cut in the wrong place, so it goes alone later.
+    if (piece.includes("|")) continue;
+    size += piece.length + DIVIDER.length;
+    if (size > CHUNK) {
+      groups.push([]);
+      size = piece.length;
+    }
+    groups.at(-1)!.push(piece);
+  }
+  return groups;
+}
+
+/** True if both lines have the same numbers, whichever digits they are written in. */
+function sameNumbers(before: string, after: string): boolean {
+  const numbers = (line: string) =>
+    (line.match(/\p{Nd}+(?:\.\p{Nd}+)?/gu) ?? [])
+      .map((number) => number.replace(/\p{Nd}/gu, plainDigit))
+      .sort()
+      .join(" ");
+  return numbers(before) === numbers(after);
+}
+
+/** Every script keeps its ten digits in a row, so counting back to the first one gives the value. */
+function plainDigit(digit: string): string {
+  const code = digit.codePointAt(0)!;
+  let value = 0;
+  while (value < 9 && /\p{Nd}/u.test(String.fromCodePoint(code - value - 1))) value++;
+  return String(value);
 }
 
 /** Splits a long line at the ends of sentences, or at a space if a sentence is very long. */

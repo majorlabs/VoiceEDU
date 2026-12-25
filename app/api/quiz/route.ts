@@ -1,4 +1,4 @@
-import { askSarvam, MAX_NOTES, readJson, textField } from "@/lib/ask";
+import { askSarvam, MAX_STUDY, readJson, textField } from "@/lib/ask";
 import { isLanguageCode, languageName } from "@/lib/languages";
 import { QUESTION_COUNT, quizTask } from "@/lib/prompts/quiz";
 import { badRequest, sarvamFailure } from "@/lib/sarvam";
@@ -12,7 +12,7 @@ const YES_OR_NO = /(^|, )(is|are|was|were|can|could|do|does|did|will|would|shoul
 /** Writes 5 questions with Sarvam 105B. */
 export async function POST(request: Request) {
   const body = await readJson(request);
-  const notes = textField(body.notes, MAX_NOTES);
+  const notes = textField(body.notes, MAX_STUDY);
   const topics = textList(body.topics, 6);
   if (!notes || !topics?.length) return badRequest("Find the topics in your notes first.");
   if (!isLanguageCode(body.language)) return badRequest("Pick the language of your notes.");

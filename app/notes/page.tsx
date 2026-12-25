@@ -11,6 +11,7 @@ import { ApiError, callApi, postJson } from "@/lib/api";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { unlockSound } from "@/lib/player";
 import { loadPhoto, removePhoto } from "@/lib/photoStore";
+import { SAMPLE_CREDIT } from "@/lib/samples";
 import { removeNotebook, studyFrom, type Notebook } from "@/lib/storage";
 import { useHere } from "@/lib/useHere";
 import type {
@@ -286,6 +287,18 @@ function Checking({ notebook, update }: Props) {
             >
               Lots of wrong words? Try the backup reader
             </button>
+            {notebook.sample && (
+              <p className="text-sm text-muted">
+                <a
+                  href={SAMPLE_CREDIT.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4 hover:text-fg"
+                >
+                  {SAMPLE_CREDIT.text}
+                </a>
+              </p>
+            )}
           </section>
 
           <aside className="wide:sticky wide:top-6">

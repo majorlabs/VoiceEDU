@@ -32,7 +32,10 @@ One round per language on 25 December 2026. Mayura put an English test page into
 | Prism marks answers | 14 of 14 test answers marked right, once it was also given the notes |
 | Wrong answers | Two sentence explanation shown and spoken |
 | Hindi | Questions, marking and explanation came back in Hindi. |
-| Try a sample | Tested with a page we drew: finished in English, opened to the first question in Tamil. The button appears once real photos are in place |
+| Try a sample | A real photo of handwritten notes. A full round in English, and the first question reached in all 11 languages in 5 to 13 seconds |
+| Real handwriting in English | Document AI read the sample page with every number right |
+| Faster translation | A page that needed 17 calls to Mayura now needs a few. Every line and number stayed in place in 10 languages |
+| Facts stay true | 60 questions about the sample page were read by hand, and none added a fact the notes do not state |
 | Hint and I don't know | Both came back, were shown and were spoken. The app asks again if a hint says a word from the answer. 17 of 20 hints kept the answer secret |
 | Backup reader | Gemma 4 read the test page again and replaced the wrong words. Removing a notebook also removes its photo |
 | Daily streak | 2 earlier days plus a round today became 3 days in a row, on the home and results screens |
@@ -74,6 +77,6 @@ A code review also found 11 places to improve. Each one was fixed and then teste
 
 ## Next tests
 
-* A phone photo of real handwriting, in English and in Hindi
+* More real handwriting, taken with a phone, in English and in Hindi
 * Real students answering in their own voice
 * A speaker of each language reading the questions
