@@ -216,6 +216,8 @@ function Round({
     setError(null);
     try {
       const { correct, probability } = await postJson<MarkResponse>("/api/mark", { ...facts, answer });
+      // After leaving, the notes may change, so an answer to the old question must not be saved.
+      if (!here.current) return;
       const result: MarkedAnswer = { answer, correct, probability, explanation: null };
       setMarked(result);
       onMarked(result);
@@ -424,7 +426,14 @@ function Round({
                           : "Tap the mic and answer"}
                 </p>
                 <div className="mt-5 grid w-full max-w-sm grid-cols-3 items-center justify-items-center">
-                  <SideButton label="Hear it" disabled={!!busy || recording} onClick={() => speak(question.question)}>
+                  <SideButton
+                    label="Hear it"
+                    disabled={!!busy || recording}
+                    onClick={() => {
+                      recorder.cancel();
+                      speak(question.question);
+                    }}
+                  >
                     <Icon name="replay" />
                   </SideButton>
                   <button

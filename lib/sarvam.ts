@@ -27,7 +27,7 @@ export function badRequest(error: string, status = 400) {
 export function sarvamFailure(route: string, error: unknown) {
   const upstream = error instanceof SarvamAIError ? error.statusCode : undefined;
   const name = error instanceof Error ? error.name : "unknown";
-  console.error(`[${route}] Sarvam call failed`, { status: upstream ?? null, name });
+  console.error("Sarvam call failed", { route, status: upstream ?? null, name });
 
   if (upstream === 402) {
     return badRequest("VoiceEDU has run out of Sarvam credits. Please try again later.", 402);

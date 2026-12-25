@@ -6,10 +6,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
-import { NotebookScreen } from "@/components/NotebookScreen";
+import { NotebookScreen, type Update } from "@/components/NotebookScreen";
 import { Streak } from "@/components/Streak";
 import { postJson } from "@/lib/api";
 import { unlockSound } from "@/lib/player";
+import { useHere } from "@/lib/useHere";
 import { notebookTitle, studyFrom, type Notebook } from "@/lib/storage";
 import type { QuizResponse } from "@/lib/types";
 
@@ -17,8 +18,9 @@ export default function ResultsPage() {
   return <NotebookScreen>{(notebook, update) => <Results notebook={notebook} update={update} />}</NotebookScreen>;
 }
 
-function Results({ notebook, update }: { notebook: Notebook; update: (changes: Partial<Notebook>) => void }) {
+function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
   const router = useRouter();
+  const here = useHere();
   const [writing, setWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { id, topics, questions, answers, lastScore } = notebook;
@@ -47,6 +49,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
   async function quizAgain() {
     unlockSound();
     if (topics.length === 0) return router.push(notesPath);
+    if (!update({})) return;
     setWriting(true);
     setError(null);
     try {
@@ -57,8 +60,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
         weakTopics,
         previousQuestions: questions.map((question) => question.question),
       });
-      update({ questions: reply.questions, answers: [], lastScore: score });
-      router.push(quizPath);
+      if (update({ questions: reply.questions, answers: [], lastScore: score }) && here.current) router.push(quizPath);
     } catch (problem) {
       setError((problem as Error).message);
       setWriting(false);
@@ -66,7 +68,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
   }
 
   return (
-    <div>
+    <main>
       <div className="ink relative overflow-hidden bg-bg bg-[radial-gradient(120%_90%_at_12%_0%,#4a3820b0,transparent_65%)] text-fg">
         <Dust state="settle" bands={bands} />
         <div className="relative mx-auto max-w-2xl wide:max-w-6xl px-5 pb-36 sm:px-8">
@@ -115,7 +117,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
         </div>
       </div>
 
-      <main className="screen paper">
+      <div className="screen paper">
         <div className="mx-auto grid max-w-2xl wide:max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 wide:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section>
             {byTopic.length > 0 && <h2 className="display text-3xl">What you know so far</h2>}
@@ -176,7 +178,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
             </ol>
           </section>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

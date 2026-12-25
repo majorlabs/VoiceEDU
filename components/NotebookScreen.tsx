@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadNotebooks, saveNotebook, type Notebook } from "@/lib/storage";
 import { Logo } from "./Logo";
 
-type Render = (notebook: Notebook, update: (changes: Partial<Notebook>) => void) => ReactNode;
+/** Changes the notebook. False means the browser could not save it. */
+export type Update = (changes: Partial<Notebook>) => boolean;
+type Render = (notebook: Notebook, update: Update) => ReactNode;
 
 /** Opens the notebook named in the address, and saves every change to it. */
 export function NotebookScreen({ children }: { children: Render }) {
@@ -17,12 +19,21 @@ export function NotebookScreen({ children }: { children: Render }) {
   );
 }
 
+function Show({ notebook, update, render }: { notebook: Notebook; update: Update; render: Render }) {
+  return render(notebook, update);
+}
+
 function Open({ children }: { children: Render }) {
   const id = useSearchParams().get("id");
   const [notebook, setNotebook] = useState<Notebook | null | undefined>(undefined);
 
+  const newest = useRef<Notebook | null>(null);
+
   useEffect(() => {
-    const open = async () => setNotebook(loadNotebooks().find((item) => item.id === id) ?? null);
+    const open = async () => {
+      newest.current = loadNotebooks().find((item) => item.id === id) ?? null;
+      setNotebook(newest.current);
+    };
     open();
   }, [id]);
 
@@ -31,11 +42,14 @@ function Open({ children }: { children: Render }) {
   // Saved straight away, so the next screen always opens the newest version.
   const update = useCallback(
     (changes: Partial<Notebook>) => {
-      const current = loadNotebooks().find((item) => item.id === id);
-      if (!current) return;
-      const changed = { ...current, ...changes };
-      setFull(!saveNotebook(changed));
-      setNotebook(changed);
+      // A removed notebook stays removed.
+      if (!newest.current || !loadNotebooks().some((item) => item.id === id)) return false;
+      // Built on the copy in memory, so nothing on screen is lost if an earlier save was refused.
+      newest.current = { ...newest.current, ...changes };
+      const saved = saveNotebook(newest.current);
+      setFull(!saved);
+      setNotebook(newest.current);
+      return saved;
     },
     [id],
   );
@@ -44,7 +58,9 @@ function Open({ children }: { children: Render }) {
   if (notebook === null) {
     return (
       <div className="screen ink flex flex-col p-5">
-        <Logo />
+        <header>
+          <Logo />
+        </header>
         <main className="m-auto max-w-sm space-y-6 text-center">
           <h1 className="text-4xl">These notes are not on this device</h1>
           <Link href="/" className="button button-solid">
@@ -56,7 +72,7 @@ function Open({ children }: { children: Render }) {
   }
   return (
     <>
-      {children(notebook, update)}
+      <Show notebook={notebook} update={update} render={children} />
       {full && (
         <p role="alert" className="ink notice fixed inset-x-4 top-4 z-10 mx-auto max-w-md bg-bg text-fg">
           Your browser has no room left, so your progress is not being saved. Remove an old notebook to make room.

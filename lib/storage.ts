@@ -20,6 +20,8 @@ export type Notebook = {
   questions: Question[];
   answers: MarkedAnswer[];
   sample?: boolean;
+  /** Only part of the page could be read. */
+  partial?: boolean;
   /** The language to learn in, if it is not the language of the notes, with the notes put into it. */
   talkIn?: LanguageCode;
   translated?: string;
@@ -35,7 +37,8 @@ export function studyFrom({ text, language, talkIn, translated }: Notebook): { n
 /** The screen a notebook opens on. */
 export function notebookPath({ id, topics, questions, answers }: Notebook): string {
   // Changing the notes clears the topics, so that round is over and the notes come first again.
-  const page = topics.length === 0 || questions.length === 0 ? "notes" : answers.length === questions.length ? "results" : "quiz";
+  const page =
+    topics.length === 0 || questions.length === 0 ? "notes" : answers.length === questions.length ? "results" : "quiz";
   return `/${page}?id=${encodeURIComponent(id)}`;
 }
 
@@ -60,7 +63,10 @@ export function removeNotebook(id: string) {
 }
 
 export function notebookTitle({ text, topics }: Notebook): string {
-  const firstLine = text?.split("\n").find((line) => line.trim())?.trim();
+  const firstLine = text
+    ?.split("\n")
+    .find((line) => line.trim())
+    ?.trim();
   if (firstLine && firstLine.length <= 48) return firstLine;
   return topics[0]?.name ?? (firstLine ? `${firstLine.slice(0, 44).trimEnd()}…` : "New notes");
 }

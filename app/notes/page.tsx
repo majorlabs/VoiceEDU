@@ -6,12 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
-import { NotebookScreen } from "@/components/NotebookScreen";
-import { callApi, postJson } from "@/lib/api";
+import { NotebookScreen, type Update } from "@/components/NotebookScreen";
+import { ApiError, callApi, postJson } from "@/lib/api";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { unlockSound } from "@/lib/player";
 import { loadPhoto, removePhoto } from "@/lib/photoStore";
 import { removeNotebook, studyFrom, type Notebook } from "@/lib/storage";
+import { useHere } from "@/lib/useHere";
 import type {
   BackupReadResponse,
   ParseStatusResponse,
@@ -21,9 +22,11 @@ import type {
 } from "@/lib/types";
 
 const POLL_MS = 2500;
+const CHECK_MS = 30_000;
+const MAX_MISSES = 5;
 const GIVE_UP_MS = 3 * 60 * 1000;
 
-type Props = { notebook: Notebook; update: (changes: Partial<Notebook>) => void };
+type Props = { notebook: Notebook; update: Update };
 
 /** Reads the photo again with the second reader. */
 async function readAgain(notebook: Notebook): Promise<string> {
@@ -67,12 +70,21 @@ function Reading({ notebook, update }: Props) {
     const stop = new AbortController();
     async function read() {
       const startedAt = Date.now();
+      let misses = 0;
       while (!stop.signal.aborted) {
-        const result = await callApi<ParseStatusResponse>(`/api/parse?jobId=${encodeURIComponent(notebook.id)}`, {
-          signal: stop.signal,
-        });
-        if (stop.signal.aborted) return;
-        if (result.status === "done") return update({ text: result.text });
+        try {
+          const path = `/api/parse?jobId=${encodeURIComponent(notebook.id)}`;
+          const result = await callApi<ParseStatusResponse>(path, { signal: stop.signal }, CHECK_MS);
+          if (stop.signal.aborted) return;
+          if (result.status === "done") {
+            update({ text: result.text, partial: result.partial });
+            return;
+          }
+          misses = 0;
+        } catch (problem) {
+          // The page is still being read, so a short loss of connection is worth waiting out.
+          if (!(problem instanceof ApiError && problem.mayPass) || ++misses >= MAX_MISSES) throw problem;
+        }
         if (Date.now() - startedAt > GIVE_UP_MS) {
           throw new Error("This photo is taking too long to read. Check again in a moment.");
         }
@@ -127,6 +139,14 @@ function Reading({ notebook, update }: Props) {
             >
               Check again
             </button>
+            <button
+              type="button"
+              className="button button-line w-full"
+              disabled={second}
+              onClick={() => update({ text: "" })}
+            >
+              Type my notes
+            </button>
             <Link href="/" className="button button-line w-full">
               Use another photo
             </Link>
@@ -144,6 +164,7 @@ function Reading({ notebook, update }: Props) {
 
 function Checking({ notebook, update }: Props) {
   const router = useRouter();
+  const here = useHere();
   const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { text, language, topics, id, talkIn } = notebook;
@@ -174,7 +195,9 @@ function Checking({ notebook, update }: Props) {
         setWorking("Finding the topics");
       }
       const study = studyFrom({ ...notebook, translated });
-      update(await postJson<TopicsResponse>("/api/topics", study));
+      const found = await postJson<TopicsResponse>("/api/topics", study);
+      // The notes or the language may have changed, so questions from before no longer fit.
+      update({ topics: found.topics, questions: [], answers: [], lastScore: undefined });
       // On a phone the topics sit below the notes, so bring them into view.
       requestAnimationFrame(() => topicList.current?.scrollIntoView({ block: "start" }));
     });
@@ -182,21 +205,21 @@ function Checking({ notebook, update }: Props) {
   const startQuiz = () => {
     unlockSound();
     if (unfinished) return router.push(quizPath);
+    if (!update({})) return;
     run("Getting ready", async () => {
       const { questions } = await postJson<QuizResponse>("/api/quiz", {
         ...studyFrom(notebook),
         topics: topics.map((topic) => topic.name),
       });
-      update({ questions, answers: [], lastScore: undefined });
-      router.push(quizPath);
+      if (update({ questions, answers: [], lastScore: undefined }) && here.current) router.push(quizPath);
     });
   };
 
   const readPhotoAgain = () => {
     if (text && !window.confirm("Read the photo again? This replaces the words on this page.")) return;
-    run("Reading it another way", async () =>
-      update({ text: await readAgain(notebook), topics: [], translated: undefined }),
-    );
+    run("Reading it another way", async () => {
+      update({ text: await readAgain(notebook), topics: [], translated: undefined, partial: undefined });
+    });
   };
 
   const found = topics.length > 0;
@@ -241,9 +264,10 @@ function Checking({ notebook, update }: Props) {
                 ))}
               </select>
             </label>
-            {text === "" && (
+            {text === "" && <p className="notice mt-4">Type your notes here, or go back and use another photo.</p>}
+            {notebook.partial && (
               <p className="notice mt-4">
-                We found no words in that photo. Type your notes here, or use another photo.
+                We read only part of this page. Add what is missing, or try the backup reader below.
               </p>
             )}
             <textarea

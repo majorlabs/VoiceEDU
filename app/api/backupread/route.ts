@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     const reply = await sarvam().chat.completionsV2({
       model: "gemma4",
       temperature: 0,
-      max_tokens: 4000,
+      max_tokens: 8000,
       messages: [
         {
           role: "user",
@@ -34,6 +34,9 @@ export async function POST(request: NextRequest) {
         },
       ],
     });
+    if (reply.choices[0]?.finish_reason === "length") {
+      return badRequest("That page has too many words for one photo. Take a photo of half the page at a time.", 422);
+    }
     const text = toPlainText(reply.choices[0]?.message.content ?? "");
     if (!text || text.replace(/\W+$/, "") === NO_WORDS) {
       return badRequest("We found no words in that photo. Try a brighter, flatter one.", 422);

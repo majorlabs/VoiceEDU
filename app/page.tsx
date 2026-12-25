@@ -14,6 +14,7 @@ import { preparePhoto } from "@/lib/photo";
 import { savePhoto } from "@/lib/photoStore";
 import { sampleNotebook } from "@/lib/samples";
 import { loadNotebooks, notebookPath, notebookTitle, saveNotebook, type Notebook } from "@/lib/storage";
+import { useHere } from "@/lib/useHere";
 import type { ContentType, ParseStartResponse } from "@/lib/types";
 
 const KINDS: { value: ContentType; label: string }[] = [
@@ -24,6 +25,7 @@ const KINDS: { value: ContentType; label: string }[] = [
 
 export default function Home() {
   const router = useRouter();
+  const here = useHere();
   const picker = useRef<HTMLInputElement>(null);
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [language, setLanguage] = useState<LanguageCode>("en-IN");
@@ -59,7 +61,7 @@ export default function Home() {
         answers: [],
       });
       if (!saved) throw new Error("Your browser has no room left. Remove an old notebook, or leave private mode.");
-      router.push(`/notes?id=${encodeURIComponent(jobId)}`);
+      if (here.current) router.push(`/notes?id=${encodeURIComponent(jobId)}`);
     } catch (problem) {
       setError((problem as Error).message);
       setSending(false);

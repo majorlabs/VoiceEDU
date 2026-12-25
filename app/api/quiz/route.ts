@@ -6,6 +6,9 @@ import type { QuizResponse } from "@/lib/types";
 
 const ASKS_TWICE = /,? and (what|where|why|how|which|when|who)\b/i;
 
+// A yes or no question can be answered with a guess.
+const YES_OR_NO = /(^|, )(is|are|was|were|can|could|do|does|did|will|would|should|has|have) /i;
+
 /** Writes 5 questions with Sarvam 105B. */
 export async function POST(request: Request) {
   const body = await readJson(request);
@@ -26,8 +29,9 @@ export async function POST(request: Request) {
         language: languageName(body.language),
       },
       (reply) =>
-        // A question that asks two things is hard to answer out loud, so the first reply gets one more try.
-        (++replies > 1 || !reply.questions?.some((item) => ASKS_TWICE.test(item.question))) &&
+        // A question that asks two things, or only yes or no, is poor practice out loud, so the first reply gets one more try.
+        (++replies > 1 ||
+          !reply.questions?.some((item) => ASKS_TWICE.test(item.question) || YES_OR_NO.test(item.question))) &&
         Array.isArray(reply.questions) &&
         reply.questions.length >= QUESTION_COUNT &&
         reply.questions.every((item) => item.question && item.model_answer && find(topics, item.topic)),

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const MAX_SECONDS = 30;
+const MAX_SECONDS = 30;
 
 /** Records one answer. Stops by itself just before the 30 second limit. */
 export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message: string) => void) {

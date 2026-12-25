@@ -5,7 +5,7 @@ export const MAX_NOTES = 20_000;
 
 export type Task = { name: string; system: string; schema: Record<string, unknown>; maxTokens: number };
 
-export class BadReplyError extends Error {
+class BadReplyError extends Error {
   name = "BadReplyError";
 }
 
@@ -52,4 +52,3 @@ export function textField(value: unknown, max: number): string | null {
   const text = value.trim();
   return text && text.length <= max ? text : null;
 }
-

@@ -39,7 +39,7 @@ One round per language on 25 December 2026. Mayura put an English test page into
 | Learning in another language | Mayura kept all 15 lines of the test page in place |
 | One fact per question, again | 96 of 100 questions asked about one thing. All 20 rounds were written |
 | Live link | The full loop ran on voiceedu.vercel.app with real calls and no errors, using a typed page and a computer voice in a phone sized browser. |
-| Usage limit | 125 calls from one address: 120 went through and 5 were stopped with a friendly message. A second address was not affected. The full loop still ran with real calls and no errors |
+| First usage limit | 125 calls from one address: 120 went through and 5 were stopped with a friendly message. A second address was not affected. The full loop still ran with real calls and no errors |
 | Learning first wording | The full loop ran again with real calls and no errors, using the new words on every screen |
 | Black, bone and gold design | The full loop ran again with real calls and no errors. In a phone sized browser with the processor slowed 4 times, home, quiz and results held 60 frames a second. Reduced motion shows still dust. |
 | Black and white redesign | The full loop ran again with real calls on a phone sized screen, with no errors. Home, notes and results were also opened at laptop size |
@@ -49,6 +49,28 @@ One round per language on 25 December 2026. Mayura put an English test page into
 | Things that go wrong | No connection, no microphone, a server error, full storage and broken saved data each show a friendly message. A typed answer stays in the box and can be sent again |
 | Moving around | Double taps, a reload, going back, and changing the notes after a round all lead to the right screen |
 | Bad input to the server | Over 50 broken or tricky requests were sent and none crashed a route. An answer that asked to be marked right was marked wrong |
+
+## Audits with open source tools
+
+| Tool | What it checks | Result |
+|---|---|---|
+| Semgrep | Unsafe code | One low level note about a log line, now fixed |
+| Gitleaks | Keys in any commit | None found |
+| OSV Scanner and npm audit | Packages with known problems | None in 432 packages |
+| Knip, Madge and jscpd | Unused code, tangled files and copied code | Two unused exports removed, no tangles, less than 1% copied |
+| axe | Accessibility on 8 screens, at phone and PC size | No problems |
+| Lighthouse | Home page on a phone | 96 speed, 100 accessibility, 100 best practices, 100 search |
+| Autocannon | 50 visitors at once, without calling Sarvam | Over 1500 requests a second and no errors |
+
+A code review also found 11 places to improve. Each one was fixed and then tested in the browser or with a direct call.
+
+| Check | What happened |
+|---|---|
+| Changing language in the middle of a round | New questions are written in the new language |
+| A photo with no words | The student can now type the notes instead |
+| Losing the connection while a photo is read | The app keeps checking and finishes once the connection is back |
+| Usage limit | 1600 calls from one address: 1500 went through and 100 were stopped |
+| Yes or no questions | 0 in 80 questions |
 
 ## Next tests
 
