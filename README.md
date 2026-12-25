@@ -19,10 +19,11 @@ VoiceEDU is being built during the hackathon, from Dec 25 to Dec 29. This README
 
 | Part | Status |
 |---|---|
-| Take a photo of notes, send it to Document AI, edit the text | Code in place, testing next |
-| Record an answer and send it to Saaras | Code in place on a test page, testing next |
-| Topics, questions, spoken questions, marking, explanations, results | Being built now |
-| Hint, I don't know, 10 Indian languages, backup reader, Try a sample, streak | Planned |
+| Quiz loop in English: photo, read, edit, topics, 5 questions, spoken questions, spoken or typed answers, marking, spoken explanations, results, Quiz me again | Working in our tests with real Sarvam calls. See [TESTS.md](TESTS.md) |
+| Real phone, real handwriting and a real student voice | Testing next |
+| Live link | Next |
+| Quizzes in 10 Indian languages | Hindi questions, marking and explanations tested. The other languages need full tests |
+| Mayura translation, backup reader, Hint, I don't know, Try a sample, streak | Planned |
 
 ## The problem
 
@@ -50,7 +51,7 @@ No notes with you? Tap **Try a sample** to run a full quiz in under a minute.
 
 ## Sarvam products
 
-This is the plan for all seven products. The code calls Document AI and Saaras today. Nothing is mocked.
+This is the plan for all seven products. The code calls five today: Document AI, Sarvam 105B, Bulbul, Saaras and Sarvam Prism. Mayura and the Token Factory backup reader come next. Nothing is mocked.
 
 | Step | Sarvam product | What it does in VoiceEDU |
 |---|---|---|

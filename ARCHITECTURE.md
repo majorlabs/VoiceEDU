@@ -101,7 +101,7 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 * Call: `POST /text-to-speech` with `text`, `model`, `language_code`, `speaker`.
 * Limit: 2,500 characters per REST call.
 * Returns: `audios`, an array of base64 audio (WAV by default). The route returns it as audio to the browser.
-* TO CHECK: pick the speaker per language from the Voices page in the docs.
+* Voices: one per language, in `lib/voices.ts`. The app asks for MP3 to keep the download small.
 
 ### 5. Hear the answer: `/api/listen`
 
@@ -121,6 +121,7 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
   {
     "model": "sarvam-prism",
     "state": {
+      "notes": "...",
       "question": "...",
       "model_answer": "...",
       "student_answer": "..."
@@ -128,12 +129,14 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
     "questions": {
       "correct": {
         "type": "noul",
-        "instructions": "Does the student answer mean the same as the model answer?"
+        "instructions": "Is the student answer a correct answer to the question, judged by the notes and the model answer?",
+        "criteria": { "true": "...", "false": "..." }
       }
     }
   }
   ```
 
+* The full wording is in `app/api/mark/route.ts`. Giving Prism the notes marked 14 of 14 test answers right, against 13 of 14 with the model answer alone.
 * Returns: `answers.correct.noul`, the probability that the answer is right. Mark correct at 0.5 or more; show the probability as confidence.
 
 ### 7. Explain, hint, I don't know: `/api/explain`

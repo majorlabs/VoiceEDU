@@ -45,3 +45,20 @@ One short quiz per language with a sample page.
 | Tamil | `ta-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Telugu | `te-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Odia | `od-IN` | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+## Quiz loop checks (Dec 25)
+
+These used real Sarvam calls, but not a real student. The notes page was typed and turned into an image, and the spoken answer was made with Bulbul and played into the browser microphone. The day one tests above still need a real photo, real handwriting and a real voice.
+
+| Check | What happened |
+|---|---|
+| Document AI reads the page | Every line of the test page came back right, with headings |
+| Topics and 5 questions in English | 3 to 4 topics and 5 questions, about 1 second each |
+| One fact per question | 17 of 30 questions asked two things at once. After a prompt change, 0 of 30 did |
+| Bulbul speaks | A clip came back in all 11 languages. The English question played to the end in the browser |
+| Saaras hears a spoken answer | The full sentence came back right |
+| Prism marks answers | 14 of 14 test answers marked right, once it was also given the notes |
+| Wrong answers | Two sentence explanation shown and spoken |
+| Hindi | Questions, marking and explanation came back in Hindi. Not yet checked by a Hindi speaker |
+| Full loop on a phone sized screen | Photo to results to a second quiz. Reloading in the middle kept the place |
+| Backup reader model and Mayura | One direct call each worked. They are not in the app yet |
