@@ -200,7 +200,7 @@ function Round({
     // A right answer lights the whole screen. Everything else stays dark.
     <div className={`screen flex flex-col ${marked?.correct ? "paper daylight" : "ink"}`}>
       <header className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 pt-4">
-        <Link href="/" aria-label="Leave the quiz" className="-ml-2 flex size-11 items-center justify-center rounded-full">
+        <Link href="/" aria-label="Stop for now" className="-ml-2 flex size-11 items-center justify-center rounded-full">
           <Icon name="cross" />
         </Link>
         <div role="img" aria-label={`Question ${index + 1} of ${questions.length}`} className="flex flex-1 gap-1.5">

@@ -8,7 +8,7 @@ const handwriting = Caveat({ variable: "--font-handwriting", subsets: ["latin"] 
 
 export const metadata: Metadata = {
   title: "VoiceEDU",
-  description: "Turn your class notes into a quiz that talks to you. Take a photo, answer out loud, and find out what you still need to learn.",
+  description: "Understand your notes by talking about them. Take a photo, explain what you know out loud, and get help with the parts you missed.",
 };
 
 export const viewport: Viewport = { themeColor: "#080706" };

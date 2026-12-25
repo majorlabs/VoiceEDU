@@ -182,7 +182,7 @@ function Checking({ notebook, update }: Props) {
           </section>
 
           <section ref={topicList} aria-live="polite" className={found ? "scroll-mt-6" : "hidden lg:block"}>
-            <h2 className="display text-3xl lg:mt-2.5">{found ? "You will be asked about" : "Your page"}</h2>
+            <h2 className="display text-3xl lg:mt-2.5">{found ? "What you will go over" : "Your page"}</h2>
             {found ? (
               <ul lang={language} className="mt-4">
                 {topics.map((topic, i) => (
@@ -216,7 +216,7 @@ function Checking({ notebook, update }: Props) {
             disabled={working || !text?.trim()}
             onClick={found ? startQuiz : findTopics}
           >
-            {found ? (working ? "Writing your questions" : "Start the quiz") : working ? "Finding the topics" : "Looks right"}
+            {found ? (working ? "Getting ready" : "Start learning") : working ? "Finding the topics" : "Looks right"}
             {!working && <Icon name="arrow" />}
           </button>
         </div>

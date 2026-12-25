@@ -18,7 +18,7 @@ app/
   page.tsx               Home: Snap my notes, language picker, My notebooks
   notes/page.tsx         Reading your notes, edit box, backup reader, topics
   quiz/page.tsx          One question at a time: listen, answer, mark, explain
-  results/page.tsx       Score, weak topics, Quiz me again, streak
+  results/page.tsx       Score, weak topics, Go over what I missed, streak
   api/parse/route.ts     Document AI Parse
   api/backupread/route.ts Token Factory vision model
   api/topics/route.ts    Sarvam 105B topic split

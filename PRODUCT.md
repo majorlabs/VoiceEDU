@@ -4,7 +4,7 @@
 
 Students write pages of notes every day, but they revise by reading them again, which is the weakest way to learn. Testing yourself works far better, yet turning your own notes into a quiz takes time nobody has at night, and most study tools expect typed English PDFs. Students with handwritten notes, who think best in their own language, are left out.
 
-**VoiceEDU turns a photo of today's notes into a spoken quiz in English or one of 10 Indian languages. It asks questions out loud, listens to spoken answers, marks them, explains mistakes, and keeps track of the topics a student keeps missing.**
+**VoiceEDU helps students understand their own notes by talking about them. It asks about each idea out loud, listens to the answer, explains what was missed, and comes back to the topics a student finds hard. The questions are there to help them learn, not to test them.**
 
 ## Who it is for
 
@@ -30,7 +30,7 @@ Students write pages of notes every day, but they revise by reading them again, 
    * The app shows what it heard, so the student can retry before marking.
    * Prism marks the answer. Sarvam 105B explains a wrong answer in two sentences, and Bulbul says it.
    * Hint and I don't know are always there.
-6. **Results.** Score, each question with right or wrong, weak topics, and a Quiz me again on these button.
+6. **Results.** Score, each question with right or wrong, weak topics, and a Go over what I missed button.
 7. **Streak.** A daily streak and a score per notes set bring the student back each school day.
 
 ## Features
@@ -49,7 +49,7 @@ Students write pages of notes every day, but they revise by reading them again, 
 * Spoken explanations of wrong answers
 * Hint and I don't know buttons
 * Language picker: English plus Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Odia, with Mayura translation
-* Results screen with weak topics and Quiz me again
+* Results screen with what you know so far and Go over what I missed
 * Daily streak and score per notes set, kept in the browser
 * Try a sample with preloaded sample notes (English and Hindi)
 * Phone first design, live on Vercel, no sign in

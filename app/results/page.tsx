@@ -94,7 +94,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
                 </p>
               )}
               <button type="button" className="button button-solid w-full sm:w-80" disabled={writing} onClick={quizAgain}>
-                {writing ? "Writing new questions" : weakTopics.length > 0 ? "Practise what I missed" : "Quiz me again"}
+                {writing ? "Getting ready" : weakTopics.length > 0 ? "Go over what I missed" : "Go again"}
                 {!writing && <Icon name="arrow" />}
               </button>
             </div>
@@ -105,7 +105,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
       <main className="screen paper">
         <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section>
-            <h2 className="display text-3xl">Your topics</h2>
+            <h2 className="display text-3xl">What you know so far</h2>
             <ul className="mt-4 space-y-5">
               {byTopic.map(({ name, marks }) => {
                 const right = marks.filter(Boolean).length;

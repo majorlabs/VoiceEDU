@@ -1,27 +1,27 @@
 # VoiceEDU
 
-![VoiceEDU: a page of class notes beside a phone asking a question about it](app/opengraph-image.jpg)
+![VoiceEDU: understand your notes by talking about them](app/opengraph-image.jpg)
 
-**Turn your class notes into a quiz that talks to you.**
+**Understand your notes by talking about them.**
 
-VoiceEDU helps students get ready for tests. Take a photo of your notes, and it asks you five questions about them out loud. You answer with your voice. It checks each answer and explains what you got wrong, so you know what you still need to learn.
+VoiceEDU helps students truly learn what they are taught. Take a photo of your class notes and it talks them through with you. It asks you about each idea, listens as you explain it in your own words, and helps you with the parts you missed.
 
 ## Why it exists
 
-Most students revise by reading their notes again. Testing yourself works far better, but nobody has the energy to write a quiz from their own notes every night.
+You can read your notes five times and still go blank when someone asks you a simple question about them. Reading feels like learning, but you only find out what you know when you have to explain it.
 
-VoiceEDU does that part for you. There is nothing to type and nothing to set up. You take a photo, you listen, and you talk.
+A good tutor knows this. They ask, they listen, and they explain again when something is not clear. Most students do not have someone to do that every evening. VoiceEDU is a small step towards giving them one.
 
-## How it works
+## How it helps you learn
 
-1. **Snap.** Take a photo of a page, handwritten or printed.
-2. **Check.** Read the text it found and fix any word that looks wrong.
-3. **See your topics.** VoiceEDU splits the page into the ideas you will be asked about.
-4. **Listen and answer.** Each question is read to you. Answer with your voice, or type.
-5. **Learn from it.** A wrong answer gets a short spoken explanation, based on your own notes.
-6. **Practise what you missed.** The next quiz leans on the topics you got wrong.
+1. **Start with your own notes.** Take a photo of a page, handwritten or printed, and fix any word that was read wrong.
+2. **See the big ideas.** VoiceEDU picks out the topics on the page and sums up each one.
+3. **Explain it yourself.** It asks you five questions out loud. You answer with your voice, or type.
+4. **Clear up what you missed.** When an answer is wrong, you hear a short explanation based on your own notes.
+5. **See what you know so far.** Each topic shows what you got right and what still needs work.
+6. **Go over it again.** The next round spends more time on the topics you found hard.
 
-Your notebooks and scores stay in your browser. There is no account to create.
+Your notebooks and progress stay in your browser. There is no account to create.
 
 ## Powered by Sarvam AI
 
@@ -37,7 +37,7 @@ Each step calls a real Sarvam model. No reply is faked.
 
 ## Languages
 
-The full quiz is tested in English. You can also choose Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu or Odia, and the quiz stays in the language of your notes. These ten are early, and we are still testing them.
+Every step is tested in English. You can also choose Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu or Odia, and the questions stay in the language of your notes. These ten are early, and we are still testing them.
 
 ## Run it on your computer
 
@@ -68,7 +68,7 @@ Next.js, React, TypeScript, Tailwind CSS and the official `sarvamai` package.
 
 ## Good to know
 
-* A clear, flat, well lit photo reads best. You can always fix the text before the quiz.
+* A clear, flat, well lit photo reads best. You can always fix the text before you start.
 * Each spoken answer can be up to 30 seconds.
 * The English voice has an Indian accent.
 * Notebooks live in one browser, so they do not move between devices.
@@ -78,7 +78,7 @@ Next.js, React, TypeScript, Tailwind CSS and the official `sarvamai` package.
 * Hint and I don't know buttons
 * A sample notebook to try without a photo
 * A second reader for difficult handwriting
-* Notes in one language, quiz in another
+* Notes in one language, questions in another
 * A daily streak
 
 ## Learn more

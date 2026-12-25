@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       (reply) => Array.isArray(reply.topics) && reply.topics.every((topic) => topic.name && topic.summary),
     );
     if (topics.length === 0) {
-      return badRequest("We could not find anything to quiz you on. Add a bit more to your notes.", 422);
+      return badRequest("We could not find anything to talk about yet. Add a bit more to your notes.", 422);
     }
     return Response.json({ topics: topics.slice(0, 6) } satisfies TopicsResponse);
   } catch (error) {

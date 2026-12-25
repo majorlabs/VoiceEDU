@@ -73,9 +73,9 @@ export default function Home() {
         <main>
           <section className="grid items-center gap-x-10 lg:grid-cols-2">
             <div className="py-6 lg:py-14">
-              <h1 className="display text-[2.7rem] leading-[1.04] sm:text-6xl">Turn your class notes into a quiz that talks to you</h1>
+              <h1 className="display text-[2.7rem] leading-[1.04] sm:text-6xl">Understand your notes by talking about them</h1>
               <p className="mt-4 max-w-md text-lg text-muted">
-                Get ready for your next test. Take a photo of your notes, answer the questions out loud, and find out what you still need to learn.
+                Take a photo of your class notes. VoiceEDU asks you about them, listens as you explain, and helps with the parts you missed.
               </p>
 
               <div className="mt-7 max-w-md space-y-3">
