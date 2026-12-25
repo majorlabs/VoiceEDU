@@ -9,13 +9,13 @@ export class BadReplyError extends Error {
   name = "BadReplyError";
 }
 
-/** One strict JSON call to Sarvam 105B. A reply that fails the check is asked for once more. */
+/** One strict JSON call to Sarvam 105B. A reply that fails the check is asked for again, up to three tries in all. */
 export async function askSarvam<T>(
   task: Task,
   input: Record<string, unknown>,
   isValid: (reply: T) => boolean,
 ): Promise<T> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const response = await sarvam().chat.completionsV2({
       model: "sarvam-105b",
       messages: [

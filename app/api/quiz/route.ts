@@ -4,6 +4,8 @@ import { QUESTION_COUNT, quizTask } from "@/lib/prompts/quiz";
 import { badRequest, sarvamFailure } from "@/lib/sarvam";
 import type { QuizResponse } from "@/lib/types";
 
+const ASKS_TWICE = /,? and (what|where|why|how|which|when|who)\b/i;
+
 /** Writes 5 questions with Sarvam 105B. */
 export async function POST(request: Request) {
   const body = await readJson(request);
@@ -12,6 +14,7 @@ export async function POST(request: Request) {
   if (!notes || !topics?.length) return badRequest("Find the topics in your notes first.");
   if (!isLanguageCode(body.language)) return badRequest("Pick the language of your notes.");
 
+  let replies = 0;
   try {
     const { questions } = await askSarvam<QuizResponse>(
       quizTask,
@@ -23,6 +26,8 @@ export async function POST(request: Request) {
         language: languageName(body.language),
       },
       (reply) =>
+        // A question that asks two things is hard to answer out loud, so the first reply gets one more try.
+        (++replies > 1 || !reply.questions?.some((item) => ASKS_TWICE.test(item.question))) &&
         Array.isArray(reply.questions) &&
         reply.questions.length >= QUESTION_COUNT &&
         reply.questions.every((item) => item.question && item.model_answer && topics.includes(item.topic)),

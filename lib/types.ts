@@ -26,4 +26,9 @@ export type QuizResponse = { questions: Question[] };
 export type MarkResponse = { correct: boolean; probability: number };
 export type ExplainResponse = { explanation: string; notes_line: string };
 
+export type HintResponse = { hint: string };
+export type TeachResponse = { explanation: string };
+export type TranslateResponse = { text: string };
+export type BackupReadResponse = { text: string };
+
 export type ErrorResponse = { error: string };

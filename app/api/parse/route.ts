@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 import { isLanguageCode } from "@/lib/languages";
+import { toPlainText } from "@/lib/notesText";
+import { MAX_PHOTO_BYTES, photoProblem } from "@/lib/photoCheck";
 import { badRequest, sarvam, sarvamFailure } from "@/lib/sarvam";
 import {
   CONTENT_TYPES,
@@ -8,9 +10,6 @@ import {
   type ParseStatusResponse,
 } from "@/lib/types";
 
-// Vercel accepts request bodies up to 4.5 MB. The browser shrinks photos before upload.
-const MAX_BYTES = 4 * 1024 * 1024;
-const IMAGE_TYPES = ["image/jpeg", "image/png"];
 const PAGE_FURNITURE = new Set(["header", "footer", "page-number", "folio"]);
 
 /** Starts a Document AI Parse job for one photo. */
@@ -26,9 +25,9 @@ export async function POST(request: NextRequest) {
   const language = form.get("language");
   const contentType = form.get("contentType");
 
-  if (!(photo instanceof File) || photo.size === 0) return badRequest("Send a photo of your notes.");
-  if (!IMAGE_TYPES.includes(photo.type)) return badRequest("Use a JPG or PNG photo.");
-  if (photo.size > MAX_BYTES) return badRequest("That photo is too big. Try a smaller one.", 413);
+  if (!(photo instanceof File)) return badRequest("Send a photo of your notes.");
+  const problem = photoProblem(photo);
+  if (problem) return badRequest(problem, photo.size > MAX_PHOTO_BYTES ? 413 : 400);
   if (!isLanguageCode(language)) return badRequest("Pick the language of your notes.");
   if (!CONTENT_TYPES.includes(contentType as ContentType)) {
     return badRequest("Say if your notes are handwritten, printed or both.");
@@ -68,7 +67,7 @@ export async function GET(request: NextRequest) {
     }
     return Response.json({
       status: "done",
-      text: toPlainText(results.documents as ParsedDocument[]),
+      text: pageText(results.documents as ParsedDocument[]),
       partial: status === "partially_completed",
     } satisfies ParseStatusResponse);
   } catch (error) {
@@ -80,23 +79,15 @@ type ParsedDocument = {
   pages?: { blocks?: { text?: string; layout_tag?: string; reading_order?: number }[] }[];
 };
 
-/** Plain text a student can read and edit: no Markdown signs and no table code. */
-function toPlainText(documents: ParsedDocument[]): string {
+/** The words on the page, in reading order. */
+function pageText(documents: ParsedDocument[]): string {
   return documents
     .flatMap((document) => document.pages ?? [])
     .flatMap((page) =>
       [...(page.blocks ?? [])].sort((a, b) => (a.reading_order ?? 0) - (b.reading_order ?? 0)),
     )
     .filter((block) => !PAGE_FURNITURE.has(block.layout_tag ?? ""))
-    .map((block) =>
-      (block.text ?? "")
-        .replace(/<\/t[dh]>\s*<t[dh][^>]*>/gi, ", ")
-        .replace(/<\/tr>|<br\s*\/?>/gi, "\n")
-        .replace(/<\/?(?:table|thead|tbody|tr|td|th)\b[^>]*>/gi, "")
-        .replace(/^#{1,6}\s+/gm, "")
-        .replace(/\*\*(.+?)\*\*/g, "$1")
-        .trim(),
-    )
+    .map((block) => toPlainText(block.text ?? ""))
     .filter(Boolean)
     .join("\n\n");
 }
