@@ -2,7 +2,7 @@
 
 **Snap your notes. Hear the quiz. Answer out loud.**
 
-VoiceEDU turns a photo of today's class notes into a spoken quiz. It reads the notes, asks you questions out loud in English or your own language, listens to your spoken answers, marks them, and tells you what you got wrong. Every step runs on Sarvam AI.
+VoiceEDU is a study app that turns a photo of today's class notes into a spoken quiz. The finished app will read the notes, ask you questions out loud in English or your own language, listen to your spoken answers, mark them, and tell you what you got wrong. Every step is designed to run on Sarvam AI.
 
 Built for the **Sarvam Year End Hackathon**, track **Learn a New Skill**: "Build a tutor or practice app for learning something new."
 
@@ -13,13 +13,26 @@ Built for the **Sarvam Year End Hackathon**, track **Learn a New Skill**: "Build
 | Track | Learn a New Skill |
 | Team | Regal (Isheno Ebenezer), [github.com/datwebguy](https://github.com/datwebguy) |
 
+## Status
+
+VoiceEDU is being built during the hackathon, from Dec 25 to Dec 29. This README describes the full product. This is where the build stands today.
+
+| Part | Status |
+|---|---|
+| Take a photo of notes, send it to Document AI, edit the text | Code in place, testing next |
+| Record an answer and send it to Saaras | Code in place on a test page, testing next |
+| Topics, questions, spoken questions, marking, explanations, results | Being built now |
+| Hint, I don't know, 10 Indian languages, backup reader, Try a sample, streak | Planned |
+
 ## The problem
 
 Students sit through a full day of classes, write pages of notes, and then revise by reading those notes again. Reading back is the weakest way to learn. Testing yourself works far better, but nobody turns their own notes into a quiz every night, and most study apps only work in English and only with typed PDFs.
 
 Many students take handwritten notes, think best in their own language, and revise at night when typing feels like work. They need a tutor that can read their notes, ask them questions out loud, and listen to them answer.
 
-## What VoiceEDU does
+## What VoiceEDU will do
+
+See Status above for what works today.
 
 1. **Snap your notes.** Take a photo of today's notes, printed or handwritten.
 2. **VoiceEDU reads them.** Sarvam Document AI turns the photo into text, and you can fix any word it misread.
@@ -35,9 +48,9 @@ Stuck on a question? Tap **Hint** or **I don't know**, and VoiceEDU helps you th
 
 No notes with you? Tap **Try a sample** to run a full quiz in under a minute.
 
-## Sarvam products used
+## Sarvam products
 
-Every step of VoiceEDU calls a Sarvam product. Nothing is mocked.
+This is the plan for all seven products. The code calls Document AI and Saaras today. Nothing is mocked.
 
 | Step | Sarvam product | What it does in VoiceEDU |
 |---|---|---|
@@ -51,7 +64,7 @@ Every step of VoiceEDU calls a Sarvam product. Nothing is mocked.
 
 ## Languages
 
-English, plus Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Odia.
+Planned: English, plus Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Odia.
 
 The English voice uses Bulbul's English (India) voice, since that is the English voice Sarvam offers.
 
@@ -73,7 +86,7 @@ You need Node.js and a Sarvam API key.
 2. Clone the repo:
 
    ```bash
-   git clone https://github.com/datwebguy/VoiceEDU.git   # TO FILL IN if the repo lives elsewhere
+   git clone https://github.com/majorlabs/VoiceEDU.git
    cd VoiceEDU
    ```
 
@@ -107,6 +120,8 @@ You need Node.js and a Sarvam API key.
 
 ## Try it in one minute
 
+These steps are for the finished app. Try a sample is not built yet.
+
 1. Open the live app.
 2. Tap **Try a sample**.
 3. Pick a language.
@@ -115,6 +130,8 @@ You need Node.js and a Sarvam API key.
 6. Finish the quiz and see your weak topics on the results screen.
 
 ## Known limits
+
+These describe the finished app.
 
 * **Handwriting:** Document AI reads handwriting, but messy or blurry photos can come back with errors. You can fix the text before the quiz, or tap **Try the backup reader**.
 * **Accents:** Saaras is tuned for Indian and global English. If it mishears you, the transcript is shown so you can retry, or type your answer.
