@@ -1,15 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { callApi } from "@/lib/api";
-import { loadNotes, saveNotes, type NotesDraft } from "@/lib/storage";
-import type { ParseStatusResponse } from "@/lib/types";
+import { callApi, postJson } from "@/lib/api";
+import { loadNotes, saveNotes, saveQuiz, type NotesDraft } from "@/lib/storage";
+import type { ParseStatusResponse, QuizResponse, Topic, TopicsResponse } from "@/lib/types";
 
 const POLL_MS = 2500;
 const GIVE_UP_MS = 3 * 60 * 1000;
 
 export default function NotesPage() {
+  const router = useRouter();
+  const [topics, setTopics] = useState<Topic[] | null>(null);
+  const [working, setWorking] = useState(false);
+  const [quizError, setQuizError] = useState<string | null>(null);
   const [notes, setNotes] = useState<NotesDraft | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [partial, setPartial] = useState(false);
@@ -102,7 +107,38 @@ export default function NotesPage() {
     const edited = { ...notes, text };
     setNotes(edited);
     saveNotes(edited);
+    setTopics(null);
   }
+
+  async function run(work: (text: string, language: NotesDraft["language"]) => Promise<void>) {
+    if (!notes?.text) return;
+    setWorking(true);
+    setQuizError(null);
+    try {
+      await work(notes.text, notes.language);
+    } catch (problem) {
+      setQuizError((problem as Error).message);
+    }
+    setWorking(false);
+  }
+
+  const findTopics = () =>
+    run(async (text, language) => {
+      const found = await postJson<TopicsResponse>("/api/topics", { notes: text, language });
+      setTopics(found.topics);
+    });
+
+  const startQuiz = () =>
+    run(async (text, language) => {
+      if (!topics) return;
+      const { questions } = await postJson<QuizResponse>("/api/quiz", {
+        notes: text,
+        language,
+        topics: topics.map((topic) => topic.name),
+      });
+      saveQuiz({ notes: text, language, topics, questions, answers: [] });
+      router.push("/quiz");
+    });
 
   return (
     <div className="space-y-4">
@@ -120,8 +156,41 @@ export default function NotesPage() {
         className="ruled block"
         rows={14}
         value={notes.text}
+        disabled={working}
         onChange={(event) => edit(event.target.value)}
       />
+      {topics && (
+        <section aria-live="polite">
+          <h2 className="font-display text-xl">Topics in your notes</h2>
+          <ul lang={notes.language} className="mt-2 space-y-2">
+            {topics.map((topic) => (
+              <li key={topic.name}>
+                <span className="font-semibold">{topic.name}</span>
+                <span className="block text-ink-soft">{topic.summary}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {quizError && (
+        <p role="alert" className="notice">
+          {quizError}
+        </p>
+      )}
+      {topics ? (
+        <button type="button" className="button button-primary" disabled={working} onClick={startQuiz}>
+          {working ? "Writing your questions" : "Start the quiz"}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="button button-primary"
+          disabled={working || !notes.text.trim()}
+          onClick={findTopics}
+        >
+          {working ? "Finding your topics" : "Find my topics"}
+        </button>
+      )}
       <Link href="/" className="button button-quiet">
         Use another photo
       </Link>

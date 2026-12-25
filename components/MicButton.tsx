@@ -5,10 +5,12 @@ import { useEffect, useRef, useState } from "react";
 const MAX_SECONDS = 30;
 
 export function MicButton({
+  onStart,
   onRecorded,
   onError,
   disabled,
 }: {
+  onStart?: () => void;
   onRecorded: (clip: Blob) => void;
   onError: (message: string) => void;
   disabled?: boolean;
@@ -42,6 +44,7 @@ export function MicButton({
   }, [state]);
 
   async function start() {
+    onStart?.();
     setState("starting");
     let stream: MediaStream;
     try {
