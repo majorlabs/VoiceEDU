@@ -182,6 +182,7 @@ Photo
 | 105B returns broken JSON | Strict `json_schema` output; on a failure, retry once, then show a friendly error |
 | Credits run out (HTTP 402) | Show a clear message; do not retry. Cached notes and audio still replay |
 | Rate limit (HTTP 429) | Wait and retry once |
+| One visitor makes too many calls | `proxy.ts` stops them after 120 calls in 10 minutes. The count is kept in server memory, so it slows misuse but is not exact |
 | No microphone permission | Switch that question to Type my answer |
 
 ## Rules for every API route
