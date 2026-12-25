@@ -17,3 +17,7 @@ export type LanguageCode = (typeof LANGUAGES)[number]["code"];
 export function isLanguageCode(value: unknown): value is LanguageCode {
   return LANGUAGES.some((language) => language.code === value);
 }
+
+export function languageName(code: LanguageCode): string {
+  return LANGUAGES.find((language) => language.code === code)!.name;
+}

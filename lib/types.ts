@@ -11,4 +11,19 @@ export type ListenResponse = {
   languageCode: string | null;
 };
 
+export type Topic = { name: string; summary: string };
+export type TopicsResponse = { topics: Topic[] };
+
+export type Question = {
+  id: string;
+  topic: string;
+  kind: "recall" | "apply";
+  question: string;
+  model_answer: string;
+};
+export type QuizResponse = { questions: Question[] };
+
+export type MarkResponse = { correct: boolean; probability: number };
+export type ExplainResponse = { explanation: string; notes_line: string };
+
 export type ErrorResponse = { error: string };
