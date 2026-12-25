@@ -38,11 +38,7 @@ Thumbs.db
 tmp/
 recordings/
 
-# Local Claude Code settings (shared settings in .claude/settings.json stay)
-.claude/settings.local.json
-
-# Local notes
-RESOURCES.md
-
-# Local planning notes
-PROJECT.md
+# Local notes and tools. Only the README belongs at the top level.
+/*.md
+!/README.md
+/.*/

@@ -109,7 +109,7 @@ Next.js, React, TypeScript and Tailwind CSS, with the official `sarvamai` packag
 | [`app`](app) | The four screens, and one server route for each step of the lesson |
 | [`components`](components) | The gold dust, the voice wave, the streak and other shared pieces |
 | [`lib`](lib) | Prompts, languages, voices, recording and saving on the device |
-| [`docs`](docs) | How it is built, who it is for and what we tested |
+| [`docs`](docs) | How it is built and what we tested |
 
 ## Run it yourself
 
@@ -140,7 +140,7 @@ To put your own copy online, import the repo into [Vercel](https://vercel.com/ne
 
 ## Read more
 
-[How it is built](docs/ARCHITECTURE.md) · [Who it is for](docs/PRODUCT.md) · [What we tested](docs/TESTS.md)
+[How it is built](docs/ARCHITECTURE.md) · [What we tested](docs/TESTS.md)
 
 <div align="center">
 <br>
