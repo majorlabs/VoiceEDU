@@ -75,6 +75,7 @@ A code review also found 11 places to improve. Each one was fixed and then teste
 | Losing the connection while a photo is read | The app keeps checking and finishes once the connection is back |
 | Usage limit | 1600 calls from one address: 1500 went through and 100 were stopped |
 | Yes or no questions | 0 in 80 questions |
+| Share card | Made after a full English lesson, with one spoken answer, and a full Hindi lesson, using real calls. It takes about a quarter of a second, in a browser sized like a phone and like a computer. Long names in English and Tamil are shortened to fit, and axe found no problems |
 
 ## Next tests
 

@@ -7,6 +7,7 @@ import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotebookScreen, type Update } from "@/components/NotebookScreen";
+import { ShareCard } from "@/components/ShareCard";
 import { Streak } from "@/components/Streak";
 import { postJson } from "@/lib/api";
 import { unlockSound } from "@/lib/player";
@@ -111,6 +112,17 @@ function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
                 {writing ? "Getting ready" : weakTopics.length > 0 ? "Go over what I missed" : "Go again"}
                 {!writing && <Icon name="arrow" />}
               </button>
+              <ShareCard
+                card={{
+                  title: notebookTitle(notebook),
+                  marks: bands,
+                  topics: byTopic.map(({ name, marks }) => ({
+                    name,
+                    right: marks.filter(Boolean).length,
+                    total: marks.length,
+                  })),
+                }}
+              />
               <Streak />
             </div>
           </div>

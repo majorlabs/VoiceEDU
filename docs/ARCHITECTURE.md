@@ -18,7 +18,7 @@ app/
   page.tsx               Home: Snap my notes, language picker, My notebooks
   notes/page.tsx         Reading your notes, edit box, backup reader, topics
   quiz/page.tsx          One question at a time: listen, answer, mark, explain
-  results/page.tsx       Score, weak topics, Go over what I missed, streak
+  results/page.tsx       Score, weak topics, Go over what I missed, share card, streak
   api/parse/route.ts     Document AI Parse
   api/backupread/route.ts Token Factory vision model
   api/topics/route.ts    Sarvam 105B topic split
@@ -36,10 +36,11 @@ lib/
   languages.ts           Language list and codes
   storage.ts             localStorage helpers for notes sets and scores
   streak.ts              The days the student learned
+  shareCard.ts           Draws the score as a picture, on the device
   photoStore.ts          Keeps the full photo on the device for the backup reader
   samples.ts             The sample notebooks
 components/
-  Streak.tsx, NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
+  Streak.tsx, ShareCard.tsx, NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
 ```
 
 ## Screen sizes

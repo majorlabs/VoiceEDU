@@ -8,6 +8,7 @@ const PATHS = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   cross: "M6.5 6.5l11 11M17.5 6.5l-11 11",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  share: "M12 15V4M8 7.5L12 3.5l4 4M5 12v8h14v-8",
   back: "M19 12H5M11 6l-6 6 6 6",
 };
 
