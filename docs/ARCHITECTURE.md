@@ -1,4 +1,4 @@
-# VoiceEDU architecture
+# How VoiceEDU is built
 
 ## Stack
 
@@ -9,7 +9,7 @@
 | Sarvam calls | The `sarvamai` npm package, or `fetch` to the REST API, only inside API routes | The key never reaches the browser |
 | Recording | Browser MediaRecorder, WebM audio, 30 seconds max | Saaras REST takes up to 30 seconds per clip |
 | Storage | Browser localStorage | No database or sign in to build; caches parsed notes and audio so replays cost no credits |
-| Sample data | Two sample notes photos in `public/samples` (English and Hindi), with the text Document AI read from them in `lib/samples.ts`. The photos are still to be added, and the button stays hidden until then | Anyone can try a quiz in one minute |
+| Sample data | Two sample notes photos in `public/samples` (English and Hindi), with the text Document AI read from them in `lib/samples.ts`. The button appears once the photos are in place | Anyone can try a quiz in one minute |
 
 ## Components
 
@@ -39,8 +39,14 @@ lib/
   photoStore.ts          Keeps the full photo on the device for the backup reader
   samples.ts             The sample notebooks
 components/
-  NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
+  Streak.tsx, NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
 ```
+
+## Screen sizes
+
+* Every size is in `rem`, and `app/globals.css` grows the root size with the screen.
+* The `wide` variant is a landscape screen of at least 1024. It turns on the side by side layouts for PCs.
+* A phone in desktop mode reports a tall screen about 980 wide, so the root size grows and the text stays readable.
 
 ## Shared API details
 

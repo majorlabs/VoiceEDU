@@ -1,54 +1,117 @@
-# VoiceEDU
+<div align="center">
 
-![VoiceEDU: understand your notes by talking about them](app/opengraph-image.jpg)
+<a href="https://voiceedu.vercel.app"><img src="docs/images/title.png" alt="VoiceEDU" width="420"></a>
 
-**Understand your notes by talking about them.**
+### Understand your notes by talking about them
 
-**[Try VoiceEDU](https://voiceedu.vercel.app)**
+[![Live app](https://img.shields.io/badge/live%20app-voiceedu.vercel.app-b08f4f?labelColor=14110d)](https://voiceedu.vercel.app)
+[![Sarvam AI](https://img.shields.io/badge/Sarvam%20AI-7%20products-b08f4f?labelColor=14110d)](#powered-by-sarvam-ai)
+[![Languages](https://img.shields.io/badge/languages-11-b08f4f?labelColor=14110d)](#learn-in-your-own-language)
+[![Phone and desktop](https://img.shields.io/badge/works%20on-phone%20and%20desktop-b08f4f?labelColor=14110d)](https://voiceedu.vercel.app)
 
-VoiceEDU helps students truly learn what they are taught. Take a photo of your class notes and it talks them through with you. It asks you about each idea, listens as you explain it in your own words, and helps you with the parts you missed.
+<a href="https://voiceedu.vercel.app"><img src="app/opengraph-image.jpg" alt="VoiceEDU on a phone, asking a question about a page of handwritten notes" width="860"></a>
 
-## Why it exists
+</div>
 
-You can read your notes five times and still go blank when someone asks you a simple question about them. Reading feels like learning, but you only find out what you know when you have to explain it.
+**VoiceEDU turns a photo of your class notes into a tutor you can talk to.** It asks you about each idea out loud, listens as you explain it in your own words, and teaches you the parts you missed.
 
-A good tutor knows this. They ask, they listen, and they explain again when something is not clear. Most students do not have someone to do that every evening. VoiceEDU is a small step towards giving them one.
+> It is the night before the test. You have read the same page five times and every line looks familiar. Then a friend asks, "So how does it work?" and your mind goes quiet.
+
+**We built VoiceEDU for that moment.** The page only looks familiar because you just read it. You find out what you really know when you say it out loud, and that is also when it starts to stay with you. In a [Washington University study](https://source.washu.edu/2006/03/repeated-testtaking-better-for-retention-than-repeated-studying-research-shows/), students who practised recalling a passage remembered 61% of it a week later. Students who only read it again remembered 40%.
+
+A good tutor knows this. They ask, they listen, and they explain it another way when you get stuck. VoiceEDU gives every student that, with the notes already in their bag.
+
+## See it
+
+<div align="center">
+<img src="docs/images/phones.jpg" alt="Four phone screens: checking the notes, answering a question with a hint, learning an answer, and the results" width="860">
+</div>
+
+<br>
+
+| Answer out loud | See what you know |
+|---|---|
+| <img src="docs/images/question.jpg" alt="A question on a computer, with a hint and a microphone"> | <img src="docs/images/results.jpg" alt="Results on a computer, with a score, a streak and each topic"> |
+
+## Try it in two minutes
+
+1. Open **[voiceedu.vercel.app](https://voiceedu.vercel.app)** on your phone or computer. It opens straight away, with nothing to sign up for.
+2. Tap **Snap my notes** and take a photo of any page, handwritten or printed.
+3. Read what it found, fix a word if you need to, and tap **Looks right**.
+4. Tap **Start learning**, then answer with your voice.
 
 ## How it helps you learn
 
-1. **Start with your own notes.** Take a photo of a page, handwritten or printed, and fix any word that was read wrong.
-2. **See the big ideas.** VoiceEDU picks out the topics on the page and sums up each one.
-3. **Explain it yourself.** It asks you five questions out loud. You answer with your voice, or type.
-4. **Clear up what you missed.** When an answer is wrong, you hear a short explanation based on your own notes.
-5. **See what you know so far.** Each topic shows what you got right and what still needs work.
-6. **Go over it again.** The next round spends more time on the topics you found hard.
-7. **Come back tomorrow.** A daily streak marks each day you finish a round.
+1. **It starts with your own notes.** You learn what your teacher taught you, in the words you wrote down.
+2. **It finds the big ideas.** Each topic on the page gets a short summary, so you know what you are about to go over.
+3. **It asks, and you explain.** Five questions, spoken like a tutor would. Some ask what you remember. Others ask you to use the idea somewhere new.
+4. **It helps when you are stuck.** Tap **Give me a hint** for a nudge, or **I don't know** and it teaches you the answer with a simple example.
+5. **It explains what you missed.** You hear why, using your own notes.
+6. **It comes back to the hard parts.** The next round spends more time on the topics you found difficult.
+7. **It keeps you going.** Finish a round today and your daily streak grows.
 
-Stuck on a question? Tap **Give me a hint** for a clue, or **I don't know** and VoiceEDU will teach you the answer.
+## Learn in your own language
 
-Your notebooks and progress stay in your browser. There is no account to create.
+English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Odia.
+
+Your notes can be in one language and your tutor in another. Pick the one you think in under **Talk to me in**, and VoiceEDU asks, listens and explains in that language.
 
 ## Powered by Sarvam AI
 
-Each step calls a real Sarvam model. No reply is faked.
+Seven Sarvam products work together in every part of the lesson. Each one does the job it is best at.
 
-| Step | Model | Job |
+| What the student does | What answers | How it is used |
 |---|---|---|
-| Read the photo | Document AI | Turns the page into text |
-| Find topics, write questions, give hints, explain | Sarvam 105B | Returns strict JSON that follows a fixed schema |
-| Read a hard photo again | Gemma 4 on Token Factory | The backup reader, when lots of words are wrong |
-| Learn in another language | Mayura | Puts your notes into the language you pick |
-| Ask out loud | Bulbul v4 Flash | Speaks questions and explanations |
-| Listen | Saaras v4 | Turns a spoken answer into text |
-| Mark | Sarvam Prism | Decides if the answer is right, and how sure it is |
+| Takes a photo | **Document AI** | Reads handwritten and printed pages |
+| Picks another language | **Mayura** | Puts the notes into the language the student thinks in |
+| Starts learning | **Sarvam 105B** | Finds the topics, writes the questions, gives hints and explains |
+| Listens | **Bulbul** | Speaks every question, hint and explanation |
+| Answers out loud | **Saaras** | Turns the spoken answer into words the student can check |
+| Gets an answer marked | **Sarvam Prism** | Decides if the idea is right, and says how sure it is |
+| Asks for another reading | **Token Factory** | Reads the photo again with a vision model |
 
-## Languages
+Every question, mark and explanation is made live from the student's own page.
 
-Learn in English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu or Odia. Your notes can be in one language and the talk in another. Pick the language under "Talk to me in".
+## What we measured
 
-Every language has passed a test round with a computer voice. We still want people who speak each one to check the wording. Buttons and menus are in English for now.
+Checked on 25 December 2026 with live Sarvam calls, using typed test pages and a computer voice.
 
-## Run it on your computer
+| What we checked | Result |
+|---|---|
+| Spoken answers heard correctly, across 11 languages | **33 of 33** |
+| Right and wrong answers marked correctly, across 11 languages | **66 of 66** |
+| Rounds of questions written from start to finish | **20 of 20** |
+| Questions that ask about one clear idea | **96 of 100** |
+| Smoothness on a slowed down phone screen | **60 frames a second** |
+
+The full list is in [What we tested](docs/TESTS.md).
+
+## Your notes stay yours
+
+Your notebooks, scores and streak are kept on your own device. Photos and answers go to Sarvam AI only to be read, heard and marked, and the key that connects them stays safely on the server.
+
+## How it is built
+
+```
+Photo  →  Document AI  →  your notes  →  Mayura, if you pick another language
+                              ↓
+                         Sarvam 105B  →  topics and 5 questions
+                              ↓
+        Bulbul asks  →  you answer  →  Saaras listens  →  Prism marks
+                              ↓
+              Sarvam 105B explains  →  Bulbul says it  →  next round
+```
+
+Next.js, React, TypeScript and Tailwind CSS, with the official `sarvamai` package. The app is live on Vercel.
+
+| Folder | What is inside |
+|---|---|
+| [`app`](app) | The four screens, and one server route for each step of the lesson |
+| [`components`](components) | The gold dust, the voice wave, the streak and other shared pieces |
+| [`lib`](lib) | Prompts, languages, voices, recording and saving on the device |
+| [`docs`](docs) | How it is built, who it is for and what we tested |
+
+## Run it yourself
 
 You need Node.js 22 or later and a [Sarvam API key](https://indus.sarvam.ai/key-management).
 
@@ -59,38 +122,31 @@ npm install
 cp .env.example .env.local
 ```
 
-Open `.env.local`, add your key after `SARVAM_API_KEY=`, then start the app:
+Put your key after `SARVAM_API_KEY=` in `.env.local`, then start it:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Browsers only allow the microphone on `localhost` or a secure `https` address.
+Open [localhost:3000](http://localhost:3000) and snap a page.
 
-### Deploy
+To put your own copy online, import the repo into [Vercel](https://vercel.com/new) and add `SARVAM_API_KEY` as an environment variable.
 
-Import the repo into [Vercel](https://vercel.com/new), add `SARVAM_API_KEY` as an environment variable, and deploy. The key stays on the server and never reaches the browser.
+## What comes next
 
-## Built with
+* **Try a sample**, so anyone can start with a ready page of notes
+* **Buttons and menus in all 11 languages**
+* **A card to share** your score and your streak
 
-Next.js, React, TypeScript, Tailwind CSS and the official `sarvamai` package.
+## Read more
 
-## Good to know
+[How it is built](docs/ARCHITECTURE.md) · [Who it is for](docs/PRODUCT.md) · [What we tested](docs/TESTS.md)
 
-* A clear, flat, well lit photo reads best. You can always fix the text before you start.
-* Each spoken answer can be up to 30 seconds.
-* The English voice has an Indian accent.
-* Notebooks live in one browser, so they do not move between devices.
+<div align="center">
+<br>
 
-## Coming next
+**Learn out loud.**
 
-* Try a sample, for when you have no notes with you
-* Tests with more real handwriting and real voices
-* Buttons and menus in every language
-* A card to share your day
+Built by Regal · [@Datweb3guy](https://x.com/Datweb3guy)
 
-## Learn more
-
-* [How it is built](ARCHITECTURE.md)
-* [What it is for](PRODUCT.md)
-* [What we tested](TESTS.md)
+</div>

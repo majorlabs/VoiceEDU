@@ -1,8 +1,8 @@
-# VoiceEDU product
+# Who VoiceEDU is for
 
-## Problem statement
+## The problem
 
-Students write pages of notes every day, but they revise by reading them again, which is the weakest way to learn. Testing yourself works far better, yet turning your own notes into a quiz takes time nobody has at night, and most study tools expect typed English PDFs. Students with handwritten notes, who think best in their own language, are left out.
+Students write pages of notes every day, and most revise by reading them again. Explaining an idea from memory helps it stay much longer, but that takes someone to ask the questions. Most study tools start from typed English files. VoiceEDU starts from the handwritten page in a student's bag, in the language they think in.
 
 **VoiceEDU helps students understand their own notes by talking about them. It asks about each idea out loud, listens to the answer, explains what was missed, and comes back to the topics a student finds hard. The questions are there to help them learn, not to test them.**
 
@@ -60,7 +60,7 @@ Students write pages of notes every day, but they revise by reading them again, 
 * Caching audio so replays cost nothing
 * A share card of the day's score
 
-### Out of scope for now
+### Later (out of scope for now)
 
 * Accounts, sign in and a database
 * A teacher or class view

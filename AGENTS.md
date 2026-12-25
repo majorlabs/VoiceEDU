@@ -37,8 +37,8 @@ The hook rejects any commit whose message has a `Co-Authored-By:` line or an AI 
 
 * Every feature calls the real Sarvam API. No mock data, fake replies or hardcoded answers in the shipped app.
 * The sample notes for Try a sample are real photos. Their quiz is made by real Sarvam calls, though their parsed text may be cached.
-* Use the seven products as ARCHITECTURE.md maps them: Document AI, Sarvam 105B, Bulbul, Saaras, Sarvam Prism, Mayura and Token Factory.
-* Follow the model ids, routes and parameters in ARCHITECTURE.md. Where it says TO CHECK, read the Sarvam docs at https://docs.sarvam.ai before you write that call. Never guess an API shape.
+* Use the seven products as docs/ARCHITECTURE.md maps them: Document AI, Sarvam 105B, Bulbul, Saaras, Sarvam Prism, Mayura and Token Factory.
+* Follow the model ids, routes and parameters in docs/ARCHITECTURE.md. Where it says TO CHECK, read the Sarvam docs at https://docs.sarvam.ai before you write that call. Never guess an API shape.
 * Every Sarvam 105B call uses strict JSON output with a fixed schema, and `reasoning_effort` set low or off.
 
 ## 4. Secrets
@@ -58,13 +58,13 @@ The hook rejects any commit whose message has a `Co-Authored-By:` line or an AI 
 ## 6. Scope
 
 * Build the loop first: photo, read, topics, quiz, speak, listen, mark, explain, results. Nothing else until that loop works on the live link.
-* Stay inside the scope in PRODUCT.md. Ask Regal before adding anything listed there as out of scope.
+* Stay inside the scope in docs/PRODUCT.md. Ask Regal before adding anything listed there as out of scope.
 * Every screen must work on a phone first.
 * Keep Type my answer and the edit box for read notes working at all times.
 
 ## 7. Before you finish any task
 
 * Run `npm run build` and fix every error.
-* Test the changed route with a real Sarvam call and write what happened in TESTS.md.
+* Test the changed route with a real Sarvam call and write what happened in docs/TESTS.md.
 * Check `git log -1 --format=full` shows Regal as author and committer, with no co author or AI credit lines.
 * Tell Regal what you changed in plain words.
