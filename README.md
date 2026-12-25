@@ -24,6 +24,12 @@ A good tutor knows this. They ask, they listen, and they explain it another way 
 ## See it
 
 <div align="center">
+<a href="docs/video/VoiceEDU%20demo.mp4"><img src="docs/images/demo.jpg" alt="Watch the one minute demo video of VoiceEDU" width="860"></a>
+
+**[Watch the one minute demo](docs/video/VoiceEDU%20demo.mp4)**
+
+<br>
+
 <img src="docs/images/phones.jpg" alt="Four phone screens: checking the notes, answering a question with a hint, learning an answer, and the results" width="860">
 </div>
 
@@ -49,6 +55,7 @@ A good tutor knows this. They ask, they listen, and they explain it another way 
 5. **It explains what you missed.** You hear why, using your own notes.
 6. **It comes back to the hard parts.** The next round spends more time on the topics you found difficult.
 7. **It keeps you going.** Finish a round today and your daily streak grows.
+8. **You can show your friends.** Tap **Share my score** to turn your round into a picture you can post or save.
 
 ## Learn in your own language
 
