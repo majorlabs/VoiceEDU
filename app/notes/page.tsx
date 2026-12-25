@@ -93,17 +93,17 @@ function Reading({ notebook, update }: Props) {
       <main className="relative m-auto w-full max-w-sm pb-12 text-center">
         <div className="relative mx-auto w-fit overflow-hidden rounded-lg">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}
-          <img
-            src={notebook.thumbnail}
-            alt="Your notes"
-            className="max-h-[46dvh] [filter:brightness(.4)_sepia(.3)]"
-          />
+          <img src={notebook.thumbnail} alt="Your notes" className="max-h-[46dvh] [filter:brightness(.4)_sepia(.3)]" />
           {!error && (
             // eslint-disable-next-line @next/next/no-img-element -- the lit copy, uncovered as the light passes
             <img src={notebook.thumbnail} alt="" className="uncover absolute inset-0 size-full [filter:sepia(.18)]" />
           )}
           {!error && (
-            <span aria-hidden data-dust className="scan-line absolute inset-x-0 h-px bg-pale shadow-[0_0_44px_14px_var(--sandstone)]" />
+            <span
+              aria-hidden
+              data-dust
+              className="scan-line absolute inset-x-0 h-px bg-pale shadow-[0_0_44px_14px_var(--sandstone)]"
+            />
           )}
         </div>
         {error ? (
@@ -195,7 +195,7 @@ function Checking({ notebook, update }: Props) {
   const found = topics.length > 0;
   return (
     <div className="screen paper">
-      <div className="mx-auto max-w-6xl px-5 pb-32 sm:px-8">
+      <div className="mx-auto max-w-2xl wide:max-w-6xl px-5 pb-32 sm:px-8 wide:pb-12">
         <header className="flex items-center justify-between py-4">
           <Logo />
           <button
@@ -212,9 +212,9 @@ function Checking({ notebook, update }: Props) {
           </button>
         </header>
 
-        <main className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <main className="grid items-start gap-x-14 gap-y-8 wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section>
-            <h1 className="display text-[2.6rem] leading-tight sm:text-5xl">Check your notes</h1>
+            <h1 className="display text-[2.6rem] leading-tight wide:text-5xl">Check your notes</h1>
             <p className="mt-1.5 text-muted">Tap any word that looks wrong and fix it.</p>
             <label className="mt-5 flex min-h-14 items-center gap-3 rounded-full border border-line bg-raised pr-2 pl-5 has-focus-visible:outline-3 has-focus-visible:outline-fg">
               <span className="shrink-0 text-muted">Talk to me in</span>
@@ -235,12 +235,14 @@ function Checking({ notebook, update }: Props) {
               </select>
             </label>
             {text === "" && (
-              <p className="notice mt-4">We found no words in that photo. Type your notes here, or use another photo.</p>
+              <p className="notice mt-4">
+                We found no words in that photo. Type your notes here, or use another photo.
+              </p>
             )}
             <textarea
               aria-label="Text from your notes"
               lang={language}
-              className="ruled mt-5 block field-sizing-content max-h-[56dvh] min-h-64 w-full rounded-md pr-4 pl-14 text-[1.0625rem]"
+              className="ruled mt-5 block field-sizing-content max-h-[56dvh] wide:max-h-[60dvh] min-h-64 w-full rounded-md pr-4 pl-14 text-[1.0625rem]"
               value={text ?? ""}
               disabled={!!working}
               onChange={(event) => update({ text: event.target.value, topics: [], translated: undefined })}
@@ -255,45 +257,51 @@ function Checking({ notebook, update }: Props) {
             </button>
           </section>
 
-          <section ref={topicList} aria-live="polite" className={found ? "scroll-mt-6" : "hidden lg:block"}>
-            <h2 className="display text-3xl lg:mt-2.5">{found ? "What you will go over" : "Your page"}</h2>
-            {found ? (
-              <ul lang={topicLanguage} className="mt-4">
-                {topics.map((topic, i) => (
-                  <li key={topic.name}>
-                    <div className="hairline" style={{ animationDelay: `${i * 90}ms` }} />
-                    <div className="rise py-4" style={{ animationDelay: `${120 + i * 90}ms` }}>
-                    <p className="font-semibold">{topic.name}</p>
-                    <p className="text-muted">{topic.summary}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device
-              <img src={notebook.thumbnail} alt="Photo of your notes" className="mt-4 rounded-2xl border border-line sepia-[.18]" />
-            )}
-          </section>
-        </main>
-      </div>
+          <aside className="wide:sticky wide:top-6">
+            <section ref={topicList} aria-live="polite" className={found ? "scroll-mt-6" : "hidden wide:block"}>
+              <h2 className="display text-3xl wide:mt-2.5">{found ? "What you will go over" : "Your page"}</h2>
+              {found ? (
+                <ul lang={topicLanguage} className="mt-4 wide:max-h-[60dvh] wide:overflow-y-auto">
+                  {topics.map((topic, i) => (
+                    <li key={topic.name}>
+                      <div className="hairline" style={{ animationDelay: `${i * 90}ms` }} />
+                      <div className="rise py-4" style={{ animationDelay: `${120 + i * 90}ms` }}>
+                        <p className="font-semibold">{topic.name}</p>
+                        <p className="text-muted">{topic.summary}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device
+                <img
+                  src={notebook.thumbnail}
+                  alt="Photo of your notes"
+                  className="mt-4 max-h-[54dvh] rounded-2xl border border-line sepia-[.18]"
+                />
+              )}
+            </section>
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-bg px-5 py-4 sm:px-8">
-        <div className="mx-auto max-w-6xl space-y-3">
-          {error && (
-            <p role="alert" className="notice">
-              {error}
-            </p>
-          )}
-          <button
-            type="button"
-            className="button button-solid w-full sm:w-auto sm:min-w-72"
-            disabled={!!working || !text?.trim()}
-            onClick={found ? startQuiz : findTopics}
-          >
-            {working ?? (found ? "Start learning" : "Looks right")}
-            {!working && <Icon name="arrow" />}
-          </button>
-        </div>
+            <div className="fixed inset-x-0 bottom-0 border-t border-line bg-bg py-4 wide:static wide:mt-6 wide:border-0 wide:bg-transparent wide:p-0">
+              <div className="mx-auto max-w-2xl space-y-3 px-5 sm:px-8 wide:max-w-none wide:px-0">
+                {error && (
+                  <p role="alert" className="notice">
+                    {error}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="button button-solid w-full"
+                  disabled={!!working || !text?.trim()}
+                  onClick={found ? startQuiz : findTopics}
+                >
+                  {working ?? (found ? "Start learning" : "Looks right")}
+                  {!working && <Icon name="arrow" />}
+                </button>
+              </div>
+            </div>
+          </aside>
+        </main>
       </div>
     </div>
   );

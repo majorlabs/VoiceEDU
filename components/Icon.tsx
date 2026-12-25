@@ -15,8 +15,6 @@ export function Icon({ name, size = 24 }: { name: keyof typeof PATHS; size?: num
   return (
     <svg
       aria-hidden
-      width={size}
-      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -24,6 +22,7 @@ export function Icon({ name, size = 24 }: { name: keyof typeof PATHS; size?: num
       strokeLinecap="round"
       strokeLinejoin="round"
       className="shrink-0"
+      style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
     >
       <path d={PATHS[name]} />
     </svg>

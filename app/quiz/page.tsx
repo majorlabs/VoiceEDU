@@ -17,9 +17,7 @@ import type { ExplainResponse, HintResponse, ListenResponse, MarkResponse, Teach
 export default function QuizPage() {
   return (
     <NotebookScreen>
-      {(notebook, update) => (
-        <Quiz notebook={notebook} onMarked={(answers) => update({ answers })} />
-      )}
+      {(notebook, update) => <Quiz notebook={notebook} onMarked={(answers) => update({ answers })} />}
     </NotebookScreen>
   );
 }
@@ -239,8 +237,12 @@ function Round({
   return (
     // A right answer lights the whole screen. Everything else stays dark.
     <div className={`screen flex flex-col ${marked?.correct ? "paper daylight" : "ink"}`}>
-      <header className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 pt-4">
-        <Link href="/" aria-label="Stop for now" className="-ml-2 flex size-11 items-center justify-center rounded-full">
+      <header className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 pt-4 sm:px-8 wide:max-w-6xl wide:pt-6">
+        <Link
+          href="/"
+          aria-label="Stop for now"
+          className="-ml-2 flex size-11 items-center justify-center rounded-full"
+        >
           <Icon name="cross" />
         </Link>
         <div role="img" aria-label={`Question ${index + 1} of ${questions.length}`} className="flex flex-1 gap-1.5">
@@ -254,27 +256,38 @@ function Round({
       </header>
 
       {marked ? (
-        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6">
-          <div role="status" className="flex-1 py-8">
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6 sm:px-8 wide:grid wide:max-w-6xl wide:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] wide:items-center wide:gap-16">
+          <div role="status" className="py-8">
             <span
               data-dust={marked.correct || undefined}
               className={`rise flex size-20 items-center justify-center rounded-full ${marked.correct ? "medal" : "border-2 border-fg"}`}
             >
               <Icon name={marked.correct ? "check" : marked.skipped ? "bulb" : "cross"} size={44} />
             </span>
-            <h1 className="display mt-5 text-6xl">{marked.correct ? "That's right" : marked.skipped ? "Let's learn it" : "Not quite"}</h1>
+            <h1 className="display mt-5 text-6xl">
+              {marked.correct ? "That's right" : marked.skipped ? "Let's learn it" : "Not quite"}
+            </h1>
             {!marked.skipped && (
               <p className="mt-1.5 text-muted">
                 We are {Math.round((marked.correct ? marked.probability : 1 - marked.probability) * 100)}% sure
               </p>
             )}
-            {busy === "explaining" && <p className="mt-6 animate-pulse text-xl text-muted">Working out how to explain it</p>}
+            {marked.correct && (
+              <p lang={language} className="mt-6 hidden text-2xl leading-snug font-semibold wide:block">
+                {question.question}
+              </p>
+            )}
+            {busy === "explaining" && (
+              <p className="mt-6 animate-pulse text-xl text-muted">Working out how to explain it</p>
+            )}
             {marked.explanation && (
               <p lang={language} className="rise mt-6 text-xl leading-relaxed">
                 {marked.explanation}
               </p>
             )}
-            <dl className="mt-7 divide-y divide-line border-y border-line">
+          </div>
+          <div className="flex flex-1 flex-col wide:block wide:rounded-[2rem] wide:border wide:border-line wide:border-t-gold/40 wide:bg-raised/80 wide:p-10">
+            <dl className="mb-7 flex-1 divide-y divide-line border-t border-line">
               {!marked.skipped && (
                 <div className="py-3.5">
                   <dt className="text-sm text-muted">You said</dt>
@@ -286,36 +299,36 @@ function Round({
                 <dd lang={language}>{question.model_answer}</dd>
               </div>
             </dl>
-          </div>
-          {error && (
-            <p role="alert" className="notice mb-3">
-              {error}
-            </p>
-          )}
-          <div className="flex gap-3">
-            {marked.explanation && (
-              <button
-                type="button"
-                aria-label="Hear it again"
-                className="button button-line px-4"
-                onClick={() => speak(marked.explanation!)}
-              >
-                <Icon name="replay" />
-              </button>
+            {error && (
+              <p role="alert" className="notice mb-3">
+                {error}
+              </p>
             )}
-            <button type="button" className="button button-solid flex-1" onClick={onNext}>
-              {index + 1 === questions.length ? "See my results" : "Next question"}
-              <Icon name="arrow" />
-            </button>
+            <div className="flex gap-3">
+              {marked.explanation && (
+                <button
+                  type="button"
+                  aria-label="Hear it again"
+                  className="button button-line px-4"
+                  onClick={() => speak(marked.explanation!)}
+                >
+                  <Icon name="replay" />
+                </button>
+              )}
+              <button type="button" className="button button-solid flex-1" onClick={onNext}>
+                {index + 1 === questions.length ? "See my results" : "Next question"}
+                <Icon name="arrow" />
+              </button>
+            </div>
           </div>
         </main>
       ) : (
-        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6">
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6 sm:px-8 wide:grid wide:max-w-6xl wide:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] wide:items-center wide:gap-16">
           <div className="rise flex flex-1 flex-col justify-center py-6">
             <p lang={language} className="text-muted">
               {question.topic}
             </p>
-            <h1 lang={language} className="mt-2 text-[2rem] leading-[1.14] sm:text-5xl">
+            <h1 lang={language} className="mt-2 text-[2rem] leading-[1.14] wide:text-[3.4rem]">
               {question.question}
             </h1>
             {hint && (
@@ -335,95 +348,102 @@ function Round({
             </div>
           </div>
 
-          {error && (
-            <p role="alert" className="notice mb-4">
-              {error}
-            </p>
-          )}
+          <div className="wide:rounded-[2rem] wide:border wide:border-line wide:border-t-gold/40 wide:bg-raised/80 wide:p-10">
+            {error && (
+              <p role="alert" className="notice mb-4">
+                {error}
+              </p>
+            )}
 
-          {answering ? (
-            <form
-              className="space-y-3"
-              onSubmit={(event) => {
-                event.preventDefault();
-                mark();
-              }}
-            >
-              <label className="block">
-                <span className="mb-2 block text-muted">Your answer. Fix anything we misheard.</span>
-                <textarea
-                  autoFocus
-                  rows={3}
-                  maxLength={2000}
-                  lang={language}
-                  className="field py-3.5 text-lg"
-                  value={answer}
-                  disabled={!!busy}
-                  onChange={(event) => setAnswer(event.target.value)}
-                />
-              </label>
-              <button type="submit" data-dust className="button button-solid w-full" disabled={!!busy || !answer.trim()}>
-                {busy === "marking" ? "Checking" : "Check my answer"}
-              </button>
-              <button
-                type="button"
-                className="button w-full border-transparent"
-                disabled={!!busy}
-                onClick={() => {
-                  setAnswer("");
-                  setAnswering(false);
+            {answering ? (
+              <form
+                className="space-y-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  mark();
                 }}
               >
-                <Icon name="mic" />
-                Say it instead
-              </button>
-            </form>
-          ) : (
-            <div className="flex flex-col items-center">
-              <Waveform speaking={speaking} analyser={recorder.analyser} />
-              <p role="status" className="mt-2 h-7 text-muted">
-                {busy === "hinting"
-                  ? "Thinking of a hint"
-                  : busy
-                  ? "Writing down your answer"
-                  : recording
-                    ? "Listening. Tap to finish."
-                    : speaking
-                      ? "Listen"
-                      : "Tap the mic and answer"}
-              </p>
-              <div className="mt-5 grid w-full max-w-sm grid-cols-3 items-center justify-items-center">
-                <SideButton label="Hear it" disabled={!!busy || recording} onClick={() => speak(question.question)}>
-                  <Icon name="replay" />
-                </SideButton>
+                <label className="block">
+                  <span className="mb-2 block text-muted">Your answer. Fix anything we misheard.</span>
+                  <textarea
+                    autoFocus
+                    rows={3}
+                    maxLength={2000}
+                    lang={language}
+                    className="field py-3.5 text-lg"
+                    value={answer}
+                    disabled={!!busy}
+                    onChange={(event) => setAnswer(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  data-dust
+                  className="button button-solid w-full"
+                  disabled={!!busy || !answer.trim()}
+                >
+                  {busy === "marking" ? "Checking" : "Check my answer"}
+                </button>
                 <button
                   type="button"
-                  aria-label={recording ? "Finish my answer" : "Record my answer"}
-                  disabled={!!busy || recorder.state === "starting"}
-                  className="flex size-24 cursor-pointer items-center justify-center rounded-full bg-fg text-bg disabled:opacity-45"
+                  className="button w-full border-transparent"
+                  disabled={!!busy}
                   onClick={() => {
-                    // The Next button sat here a moment ago, so ignore the second half of a double tap.
-                    if (Date.now() - openedAt.current < 300) return;
-                    if (recording) return recorder.stop();
-                    hush();
-                    setError(null);
-                    recorder.start();
+                    setAnswer("");
+                    setAnswering(false);
                   }}
                 >
-                  {recording ? (
-                    <span className="flex size-14 items-center justify-center rounded-xl bg-bg text-xl font-bold text-fg tabular-nums">
-                      {recorder.secondsLeft}
-                    </span>
-                  ) : (
-                    <Icon name="mic" size={42} />
-                  )}
+                  <Icon name="mic" />
+                  Say it instead
                 </button>
-                <SideButton label="Type it" disabled={!!busy || recording} onClick={() => setAnswering(true)}>
-                  <Icon name="keyboard" />
-                </SideButton>
+              </form>
+            ) : (
+              <div className="flex flex-col items-center">
+                <Waveform speaking={speaking} analyser={recorder.analyser} />
+                <p role="status" className="mt-2 h-7 text-muted">
+                  {busy === "hinting"
+                    ? "Thinking of a hint"
+                    : busy
+                      ? "Writing down your answer"
+                      : recording
+                        ? "Listening. Tap to finish."
+                        : speaking
+                          ? "Listen"
+                          : "Tap the mic and answer"}
+                </p>
+                <div className="mt-5 grid w-full max-w-sm grid-cols-3 items-center justify-items-center">
+                  <SideButton label="Hear it" disabled={!!busy || recording} onClick={() => speak(question.question)}>
+                    <Icon name="replay" />
+                  </SideButton>
+                  <button
+                    type="button"
+                    aria-label={recording ? "Finish my answer" : "Record my answer"}
+                    disabled={!!busy || recorder.state === "starting"}
+                    className="flex size-24 cursor-pointer items-center justify-center rounded-full bg-fg text-bg disabled:opacity-45"
+                    onClick={() => {
+                      // The Next button sat here a moment ago, so ignore the second half of a double tap.
+                      if (Date.now() - openedAt.current < 300) return;
+                      if (recording) return recorder.stop();
+                      hush();
+                      setError(null);
+                      recorder.start();
+                    }}
+                  >
+                    {recording ? (
+                      <span className="flex size-14 items-center justify-center rounded-xl bg-bg text-xl font-bold text-fg tabular-nums">
+                        {recorder.secondsLeft}
+                      </span>
+                    ) : (
+                      <Icon name="mic" size={42} />
+                    )}
+                  </button>
+                  <SideButton label="Type it" disabled={!!busy || recording} onClick={() => setAnswering(true)}>
+                    <Icon name="keyboard" />
+                  </SideButton>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </main>
       )}
     </div>
@@ -448,7 +468,9 @@ function SideButton({
       onClick={onClick}
       className="flex cursor-pointer flex-col items-center gap-1.5 text-sm font-medium disabled:opacity-35"
     >
-      <span className="flex size-14 items-center justify-center rounded-full border border-line bg-raised">{children}</span>
+      <span className="flex size-14 items-center justify-center rounded-full border border-line bg-raised">
+        {children}
+      </span>
       {label}
     </button>
   );

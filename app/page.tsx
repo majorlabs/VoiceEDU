@@ -78,20 +78,23 @@ export default function Home() {
   return (
     <div className="screen ink relative overflow-hidden">
       <Dust state={sending ? "gather" : "drift"} />
-      <div className="relative mx-auto max-w-6xl px-5 pb-16 sm:px-8">
+      <div className="relative mx-auto max-w-2xl wide:max-w-6xl px-5 pb-16 sm:px-8">
         <header className="py-4">
           <Logo />
         </header>
 
         <main>
-          <section className="grid items-center gap-x-10 lg:grid-cols-2">
-            <div className="py-6 lg:py-14">
-              <h1 className="display text-[2.7rem] leading-[1.04] sm:text-6xl">Understand your notes by talking about them</h1>
-              <p className="mt-4 max-w-md text-lg text-muted">
-                Take a photo of your class notes. VoiceEDU asks you about them, listens as you explain, and helps with the parts you missed.
+          <section className="grid items-center gap-x-16 wide:grid-cols-2">
+            <div className="py-6 wide:py-8">
+              <h1 className="display text-[2.7rem] leading-[1.04] wide:text-[4.1rem]">
+                Understand your notes by talking about them
+              </h1>
+              <p className="mt-4 text-lg text-muted wide:mt-5 wide:max-w-lg wide:text-xl">
+                Take a photo of your class notes. VoiceEDU asks you about them, listens as you explain, and helps with
+                the parts you missed.
               </p>
 
-              <div className="mt-7 max-w-md space-y-3">
+              <div className="mt-7 space-y-3 wide:max-w-lg">
                 <button
                   type="button"
                   data-dust
@@ -134,7 +137,7 @@ export default function Home() {
                 <label className="flex min-h-13 items-center gap-3 rounded-full border border-line pr-2 pl-5 has-focus-visible:outline-3 has-focus-visible:outline-fg">
                   <span className="shrink-0 text-muted">Notes language</span>
                   <select
-                    className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-full bg-bg text-right font-semibold outline-none"
+                    className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent text-right font-semibold outline-none"
                     value={language}
                     disabled={sending}
                     onChange={(event) => setLanguage(event.target.value as LanguageCode)}
@@ -160,7 +163,7 @@ export default function Home() {
                 }}
               />
             </div>
-            <NotesPicture className="mx-auto w-full max-w-xl" />
+            <NotesPicture className="mx-auto w-full max-w-xl wide:max-w-none" />
           </section>
 
           <div className="mt-8">
@@ -170,7 +173,7 @@ export default function Home() {
           {notebooks.length > 0 && (
             <section className="mt-10 border-t border-line pt-8">
               <h2 className="display text-3xl">My notebooks</h2>
-              <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              <ul className="mt-5 grid grid-cols-2 gap-4 wide:grid-cols-4">
                 {notebooks.map((notebook) => (
                   <NotebookTile key={notebook.id} notebook={notebook} />
                 ))}
@@ -193,7 +196,11 @@ function NotebookTile({ notebook }: { notebook: Notebook }) {
         className="block overflow-hidden rounded-2xl border border-line border-t-gold/40 bg-raised transition-transform duration-300 hover:-translate-y-1 active:scale-[.98]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}
-        <img src={thumbnail} alt="" className="aspect-4/3 w-full object-cover object-top [filter:grayscale(1)_sepia(.18)] [mask-image:linear-gradient(#000_55%,transparent)]" />
+        <img
+          src={thumbnail}
+          alt=""
+          className="aspect-4/3 w-full object-cover object-top [filter:grayscale(1)_sepia(.18)] [mask-image:linear-gradient(#000_55%,transparent)]"
+        />
         <div className="space-y-2 p-3.5">
           <p lang={language} className="line-clamp-2 font-semibold leading-snug">
             {notebookTitle(notebook)}

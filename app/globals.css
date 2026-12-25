@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Side by side layouts need a wide screen that is not a phone held upright in desktop mode. */
+@custom-variant wide (@media (min-width: 1024px) and (orientation: landscape));
+
 /* A dark room with one light from the top left. Gold is dust and light, never text on bone. */
 :root {
   --pale: #ebddbd;
@@ -42,6 +45,24 @@
 
 html {
   background: #080706;
+  text-size-adjust: 100%;
+}
+/* Every size is in rem, so these make the whole page grow with the screen. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  html {
+    font-size: max(100%, min(1.25vw, 2vh, 28px));
+  }
+}
+/* A phone in desktop mode says it is about 980 wide, which would shrink everything. */
+@media (min-width: 640px) and (orientation: portrait) {
+  html {
+    font-size: max(100%, 3.3vw);
+  }
+}
+@media (min-width: 640px) and (orientation: portrait) and (pointer: fine) {
+  html {
+    font-size: max(100%, min(2vw, 20px));
+  }
 }
 
 body {
@@ -199,13 +220,17 @@ body {
 /* A right answer opens like a light from the microphone. */
 @keyframes daylight {
   from {
-    clip-path: circle(48px at 50% calc(100% - 90px));
+    clip-path: circle(3rem at var(--from));
   }
   to {
-    clip-path: circle(150vmax at 50% calc(100% - 90px));
+    clip-path: circle(150vmax at var(--from));
   }
 }
 .daylight {
+  --from: 50% calc(100% - 6rem);
+  @variant wide {
+    --from: 74% 60%;
+  }
   animation: daylight 0.7s var(--ease);
 }
 

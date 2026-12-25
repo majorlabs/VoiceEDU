@@ -13,9 +13,7 @@ import { notebookTitle, studyFrom, type Notebook } from "@/lib/storage";
 import type { QuizResponse } from "@/lib/types";
 
 export default function ResultsPage() {
-  return (
-    <NotebookScreen>{(notebook, update) => <Results notebook={notebook} update={update} />}</NotebookScreen>
-  );
+  return <NotebookScreen>{(notebook, update) => <Results notebook={notebook} update={update} />}</NotebookScreen>;
 }
 
 function Results({ notebook, update }: { notebook: Notebook; update: (changes: Partial<Notebook>) => void }) {
@@ -67,16 +65,16 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
     <div>
       <div className="ink relative overflow-hidden bg-bg bg-[radial-gradient(120%_90%_at_12%_0%,#4a3820b0,transparent_65%)] text-fg">
         <Dust state="settle" bands={bands} />
-        <div className="relative mx-auto max-w-6xl px-5 pb-36 sm:px-8">
+        <div className="relative mx-auto max-w-2xl wide:max-w-6xl px-5 pb-36 sm:px-8">
           <header className="py-4">
             <Logo />
           </header>
-          <div className="grid items-end gap-8 pt-4 lg:grid-cols-2">
+          <div className="grid items-end gap-8 pt-4 wide:gap-16 wide:grid-cols-2">
             <div>
               <p lang={notebook.language} className="text-muted">
                 {notebookTitle(notebook)}
               </p>
-              <h1 className="display mt-1 text-[7rem] leading-none sm:text-[11rem]">
+              <h1 className="display mt-1 text-[7rem] leading-none wide:text-[12rem]">
                 {score}
                 <span className="sr-only"> out of {questions.length} right</span>
                 <span aria-hidden className="text-gold">
@@ -85,7 +83,10 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
               </h1>
               <div aria-hidden className="mt-5 flex max-w-sm gap-2">
                 {answers.map((answer, i) => (
-                  <span key={i} className={`h-4 flex-1 rounded-full border-2 ${answer.correct ? "medal border-transparent" : "border-muted"}`} />
+                  <span
+                    key={i}
+                    className={`h-4 flex-1 rounded-full border-2 ${answer.correct ? "medal border-transparent" : "border-muted"}`}
+                  />
                 ))}
               </div>
               {lastScore !== undefined && (
@@ -94,26 +95,24 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
                 </p>
               )}
             </div>
-            <div className="space-y-3 lg:justify-self-end lg:text-right">
+            <div className="space-y-4">
               {error && (
                 <p role="alert" className="notice text-left">
                   {error}
                 </p>
               )}
-              <button type="button" className="button button-solid w-full sm:w-80" disabled={writing} onClick={quizAgain}>
+              <button type="button" className="button button-solid w-full" disabled={writing} onClick={quizAgain}>
                 {writing ? "Getting ready" : weakTopics.length > 0 ? "Go over what I missed" : "Go again"}
                 {!writing && <Icon name="arrow" />}
               </button>
+              <Streak />
             </div>
           </div>
         </div>
       </div>
 
       <main className="screen paper">
-        <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <div className="ink rounded-3xl bg-bg text-fg lg:col-span-2">
-            <Streak />
-          </div>
+        <div className="mx-auto grid max-w-2xl wide:max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 wide:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section>
             <h2 className="display text-3xl">What you know so far</h2>
             <ul className="mt-4 space-y-5">
@@ -130,7 +129,10 @@ function Results({ notebook, update }: { notebook: Notebook; update: (changes: P
                       </span>
                     </div>
                     <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
-                      <div className="h-full rounded-full bg-bronze" style={{ width: `${(right / marks.length) * 100}%` }} />
+                      <div
+                        className="h-full rounded-full bg-bronze"
+                        style={{ width: `${(right / marks.length) * 100}%` }}
+                      />
                     </div>
                   </li>
                 );
