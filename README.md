@@ -67,6 +67,12 @@ Your notes can be in one language and your tutor in another. Pick the one you th
 
 Seven Sarvam products work together in every part of the lesson. Each one does the job it is best at.
 
+<div align="center">
+<img src="docs/images/tools.gif" alt="VoiceEDU on a computer reading a page, asking a question, hearing the answer and explaining it, with each Sarvam tool turning gold as it works" width="860">
+
+The real app in 15 seconds, with the waiting cut out. The tool in gold is the one at work.
+</div>
+
 | What the student does | Sarvam product | How we use it | See the code |
 |---|---|---|---|
 | Takes a photo | **Document AI** | Reads handwritten and printed pages into text the student can fix | [`parse`](app/api/parse/route.ts) |
@@ -148,7 +154,6 @@ To put your own copy online, import the repo into [Vercel](https://vercel.com/ne
 ## What comes next
 
 * **Buttons and menus in all 11 languages**
-* **A card to share** your score and your streak
 
 ## Sample notes
 
