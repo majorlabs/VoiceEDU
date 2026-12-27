@@ -15,6 +15,7 @@ export async function POST(request: Request) {
   if (!text) return badRequest("Add some notes first. Very long notes need to be split up.");
   const { from, to } = body;
   if (!isLanguageCode(from) || !isLanguageCode(to)) return badRequest("Pick a language.");
+  if (from === to) return Response.json({ text } satisfies TranslateResponse);
 
   const lines = text.split("\n").map((line) => splitLine(line.trim()));
   // A piece with no letters, such as a sum, stays as it is.

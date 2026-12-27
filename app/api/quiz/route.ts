@@ -1,7 +1,7 @@
 import { askSarvam, MAX_STUDY, readJson, textField } from "@/lib/ask";
 import { isLanguageCode, languageName } from "@/lib/languages";
 import { DRAFT_COUNT, QUESTION_COUNT, quizTask } from "@/lib/prompts/quiz";
-import { badRequest, sarvam, sarvamFailure } from "@/lib/sarvam";
+import { badRequest, logFailure, sarvam, sarvamFailure } from "@/lib/sarvam";
 import type { Question, QuizResponse } from "@/lib/types";
 
 // Two questions in one are hard to answer out loud.
@@ -170,7 +170,8 @@ async function check(notes: string, drafts: Draft[]): Promise<number[]> {
         }),
       ),
     );
-  } catch {
+  } catch (error) {
+    logFailure("quiz check", error);
     // The check is an extra. If it is not available, the student still gets the quiz.
     return drafts.map(() => 1);
   }

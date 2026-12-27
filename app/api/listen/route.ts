@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { isLanguageCode } from "@/lib/languages";
-import { badRequest, sarvam, sarvamFailure } from "@/lib/sarvam";
+import { badRequest, isRefused, sarvam, sarvamFailure } from "@/lib/sarvam";
 import type { ListenResponse } from "@/lib/types";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
-/** Turns one spoken answer (30 seconds at most) into text with Saaras. */
+/** Turns one spoken answer (under 30 seconds) into text with Saaras. */
 export async function POST(request: NextRequest) {
   let form: FormData;
   try {
@@ -39,6 +39,13 @@ export async function POST(request: NextRequest) {
       languageCode: result.language_code ?? null,
     } satisfies ListenResponse);
   } catch (error) {
-    return sarvamFailure("listen", error);
+    const tooLong = isRefused(error) && /duration/i.test(JSON.stringify(error.body));
+    return sarvamFailure(
+      "listen",
+      error,
+      tooLong
+        ? "That recording is too long. Keep it under 30 seconds."
+        : "We did not hear anything. Try again, or type your answer.",
+    );
   }
 }

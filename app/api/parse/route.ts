@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     });
     return Response.json({ jobId: job.job_id } satisfies ParseStartResponse);
   } catch (error) {
-    return sarvamFailure("parse", error);
+    return sarvamFailure("parse", error, "We could not read that photo. Try a brighter, flatter one.");
   }
 }
 
@@ -73,7 +73,8 @@ export async function GET(request: NextRequest) {
       partial: status === "partially_completed",
     } satisfies ParseStatusResponse);
   } catch (error) {
-    return sarvamFailure("parse", error);
+    // Sarvam keeps a photo for 8 days, so an old one can be gone.
+    return sarvamFailure("parse", error, "That photo could not be found.");
   }
 }
 

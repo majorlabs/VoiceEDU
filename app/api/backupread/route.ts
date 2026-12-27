@@ -43,6 +43,6 @@ export async function POST(request: NextRequest) {
     }
     return Response.json({ text: text.slice(0, MAX_NOTES) } satisfies BackupReadResponse);
   } catch (error) {
-    return sarvamFailure("backupread", error);
+    return sarvamFailure("backupread", error, "We could not read that photo. Try a brighter, flatter one.");
   }
 }
