@@ -7,14 +7,16 @@ import { Dust } from "@/components/Dust";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotesPicture } from "@/components/NotesPicture";
+import { ScreenLanguage } from "@/components/ScreenLanguage";
 import { Streak } from "@/components/Streak";
 import { callApi } from "@/lib/api";
-import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { LANGUAGES, languageTag, type LanguageCode } from "@/lib/languages";
 import { preparePhoto } from "@/lib/photo";
 import { savePhoto } from "@/lib/photoStore";
 import { sampleNotebook } from "@/lib/samples";
 import { loadNotebooks, notebookPath, notebookTitle, saveNotebook, type Notebook } from "@/lib/storage";
 import { useHere } from "@/lib/useHere";
+import { useWords } from "@/lib/useWords";
 import type { ContentType, ParseStartResponse } from "@/lib/types";
 
 const KINDS: { value: ContentType; label: string }[] = [
@@ -26,6 +28,7 @@ const KINDS: { value: ContentType; label: string }[] = [
 export default function Home() {
   const router = useRouter();
   const here = useHere();
+  const { t, code: screenLanguage } = useWords();
   const picker = useRef<HTMLInputElement>(null);
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [language, setLanguage] = useState<LanguageCode>("en-IN");
@@ -54,6 +57,8 @@ export default function Home() {
       const saved = saveNotebook({
         id: jobId,
         language,
+        // A student who picked a language for the app most likely wants to talk in it too. They can change it next.
+        talkIn: screenLanguage === "en-IN" || screenLanguage === language ? undefined : screenLanguage,
         thumbnail,
         text: null,
         topics: [],
@@ -68,7 +73,7 @@ export default function Home() {
     }
   }
 
-  const sample = sampleNotebook(language);
+  const sample = sampleNotebook(language === "en-IN" ? screenLanguage : language);
 
   function trySample() {
     if (!sample) return;
@@ -81,19 +86,21 @@ export default function Home() {
     <div className="screen ink relative overflow-hidden">
       <Dust state={sending ? "gather" : "drift"} />
       <div className="relative mx-auto max-w-2xl wide:max-w-6xl px-5 pb-16 sm:px-8">
-        <header className="py-4">
+        <header className="flex items-center justify-between gap-4 py-4">
           <Logo />
+          <ScreenLanguage />
         </header>
 
         <main>
           <section className="grid items-center gap-x-16 wide:grid-cols-2">
             <div className="py-6 wide:py-8">
               <h1 className="display text-[2.7rem] leading-[1.04] wide:text-[4.1rem]">
-                Understand your notes by talking about them
+                {t("Understand your notes by talking about them")}
               </h1>
               <p className="mt-4 text-lg text-muted wide:mt-5 wide:max-w-lg wide:text-xl">
-                Take a photo of your class notes. VoiceEDU asks you about them, listens as you explain, and helps with
-                the parts you missed.
+                {t(
+                  "Take a photo of your class notes. VoiceEDU asks you about them, listens as you explain, and helps with the parts you missed.",
+                )}
               </p>
 
               <div className="mt-7 space-y-3 wide:max-w-lg">
@@ -105,21 +112,21 @@ export default function Home() {
                   onClick={() => picker.current?.click()}
                 >
                   <Icon name="camera" />
-                  {sending ? "Sending your photo" : "Snap my notes"}
+                  {t(sending ? "Sending your photo" : "Snap my notes")}
                 </button>
                 {sample && (
                   <button type="button" className="button button-line w-full" disabled={sending} onClick={trySample}>
                     <Icon name="page" />
-                    Try a sample
+                    {t("Try a sample")}
                   </button>
                 )}
                 {error && (
                   <p role="alert" className="notice">
-                    {error}
+                    {t(error)}
                   </p>
                 )}
                 <fieldset disabled={sending} className="grid grid-cols-3 rounded-full border border-line p-1">
-                  <legend className="sr-only">How your notes are written</legend>
+                  <legend className="sr-only">{t("How your notes are written")}</legend>
                   {KINDS.map(({ value, label }) => (
                     <label
                       key={value}
@@ -132,12 +139,12 @@ export default function Home() {
                         checked={kind === value}
                         onChange={() => setKind(value)}
                       />
-                      {label}
+                      {t(label)}
                     </label>
                   ))}
                 </fieldset>
                 <label className="flex min-h-13 items-center gap-3 rounded-full border border-line pr-2 pl-5 has-focus-visible:outline-3 has-focus-visible:outline-fg">
-                  <span className="shrink-0 text-muted">Notes language</span>
+                  <span className="shrink-0 text-muted">{t("Notes language")}</span>
                   <select
                     className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent text-right font-semibold outline-none"
                     value={language}
@@ -157,7 +164,7 @@ export default function Home() {
                 type="file"
                 accept="image/*"
                 className="hidden"
-                aria-label="Photo of your notes"
+                aria-label={t("Photo of your notes")}
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   event.target.value = "";
@@ -174,7 +181,7 @@ export default function Home() {
 
           {notebooks.length > 0 && (
             <section className="mt-10 border-t border-line pt-8">
-              <h2 className="display text-3xl">My notebooks</h2>
+              <h2 className="display text-3xl">{t("My notebooks")}</h2>
               <ul className="mt-5 grid grid-cols-2 gap-4 wide:grid-cols-4">
                 {notebooks.map((notebook) => (
                   <NotebookTile key={notebook.id} notebook={notebook} />
@@ -189,6 +196,7 @@ export default function Home() {
 }
 
 function NotebookTile({ notebook }: { notebook: Notebook }) {
+  const { t } = useWords();
   const { language, thumbnail, topics, questions, answers } = notebook;
   const done = questions.length > 0 && answers.length === questions.length;
   return (
@@ -204,18 +212,21 @@ function NotebookTile({ notebook }: { notebook: Notebook }) {
           className="aspect-4/3 w-full object-cover object-top [filter:grayscale(1)_sepia(.18)] [mask-image:linear-gradient(#000_55%,transparent)]"
         />
         <div className="space-y-2 p-3.5">
-          <p lang={language} className="line-clamp-2 font-semibold leading-snug">
-            {notebookTitle(notebook)}
+          <p lang={languageTag(language)} className="line-clamp-2 font-semibold leading-snug">
+            {notebookTitle(notebook) ?? t("New notes")}
           </p>
           {questions.length > 0 && <Marks total={questions.length} answers={answers.map((a) => a.correct)} />}
           <p className="text-sm text-muted">
             {done
-              ? `${answers.filter((answer) => answer.correct).length} of ${questions.length} right`
+              ? t("{right} of {total} right", {
+                  right: answers.filter((answer) => answer.correct).length,
+                  total: questions.length,
+                })
               : questions.length > 0
-                ? "Keep going"
+                ? t("Keep going")
                 : topics.length > 0
-                  ? `${topics.length} ${topics.length === 1 ? "topic" : "topics"}`
-                  : "Ready to check"}
+                  ? t(topics.length === 1 ? "1 topic" : "{count} topics", { count: topics.length })
+                  : t("Ready to check")}
           </p>
         </div>
       </Link>

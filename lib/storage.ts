@@ -65,13 +65,14 @@ export function removeNotebook(id: string) {
   store(loadNotebooks().filter((notebook) => notebook.id !== id));
 }
 
-export function notebookTitle({ text, topics }: Notebook): string {
+/** The first line of the notes or the first topic. Null until there are any words. */
+export function notebookTitle({ text, topics }: Notebook): string | null {
   const firstLine = text
     ?.split("\n")
     .find((line) => line.trim())
     ?.trim();
   if (firstLine && firstLine.length <= 48) return firstLine;
-  return topics[0]?.name ?? (firstLine ? `${firstLine.slice(0, 44).trimEnd()}…` : "New notes");
+  return topics[0]?.name ?? (firstLine ? `${firstLine.slice(0, 44).trimEnd()}…` : null);
 }
 
 function store(notebooks: Notebook[]): boolean {

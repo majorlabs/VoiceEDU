@@ -70,6 +70,33 @@ body {
   line-height: 1.5;
 }
 
+/* The words in the chosen language are on their way. After a moment the page shows anyway. */
+html[data-waiting] body {
+  animation: wait 1.5s step-end;
+}
+@keyframes wait {
+  from {
+    opacity: 0;
+  }
+}
+/* The title font has only Latin letters, and Indian scripts need more room above and below. */
+html:not([lang="en-IN"]) .display:not(.leading-none) {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+/* Tamil and Malayalam words are long, so titles in Indian scripts are a little smaller to fit a phone. */
+html:not([lang="en-IN"]) h1.display:not(.leading-none, .text-6xl) {
+  font-size: clamp(1.6rem, 7.6vw, 2.2rem);
+  @variant wide {
+    font-size: 2.9rem;
+  }
+}
+html:not([lang="en-IN"]) h1.text-6xl {
+  font-size: clamp(2rem, 10vw, 3rem);
+}
+
 @layer base {
   h1,
   h2 {

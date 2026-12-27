@@ -18,6 +18,11 @@ export function isLanguageCode(value: unknown): value is LanguageCode {
   return LANGUAGES.some((language) => language.code === value);
 }
 
+/** The name browsers know a language by. Odia is the only one that differs. */
+export function languageTag(code: LanguageCode): string {
+  return code === "od-IN" ? "or-IN" : code;
+}
+
 export function languageName(code: LanguageCode): string {
   return LANGUAGES.find((language) => language.code === code)!.name;
 }

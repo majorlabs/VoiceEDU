@@ -13,9 +13,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#080706" };
 
+// Someone who picked another language should not see a flash of English first, so the page waits for their words.
+const WAIT = `try{const s=localStorage.getItem("voiceedu.screen");if(s&&s!=="en-IN")document.documentElement.dataset.waiting=""}catch{}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable} ${handwriting.variable} antialiased`}>
+    <html
+      lang="en-IN"
+      suppressHydrationWarning
+      className={`${body.variable} ${display.variable} ${handwriting.variable} antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: WAIT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

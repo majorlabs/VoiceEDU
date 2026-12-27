@@ -10,9 +10,11 @@ import { Waveform } from "@/components/Waveform";
 import { callApi, postJson } from "@/lib/api";
 import { getPlayer, unlockSound } from "@/lib/player";
 import { useRecorder } from "@/lib/recorder";
+import { languageTag } from "@/lib/languages";
 import { fetchSpeech } from "@/lib/speech";
 import { studyFrom, type MarkedAnswer, type Notebook } from "@/lib/storage";
 import { markToday } from "@/lib/streak";
+import { useWords } from "@/lib/useWords";
 import type { ExplainResponse, HintResponse, ListenResponse, MarkResponse, TeachResponse } from "@/lib/types";
 
 export default function QuizPage() {
@@ -72,6 +74,7 @@ function Round({
   onMarked: (answer: MarkedAnswer) => void;
   onNext: () => void;
 }) {
+  const { t } = useWords();
   const { questions } = notebook;
   const { notes, language } = studyFrom(notebook);
   const question = questions[index];
@@ -247,12 +250,12 @@ function Round({
       <header className="mx-auto flex w-full max-w-2xl items-center gap-4 px-5 pt-4 sm:px-8 wide:max-w-6xl wide:pt-6">
         <Link
           href="/"
-          aria-label="Stop for now"
+          aria-label={t("Stop for now")}
           className="-ml-2 flex size-11 items-center justify-center rounded-full"
         >
           <Icon name="cross" />
         </Link>
-        <div role="img" aria-label={`Question ${index + 1} of ${questions.length}`} className="flex flex-1 gap-1.5">
+        <div role="img" aria-label={t("Question {number} of {total}", { number: index + 1, total: questions.length })} className="flex flex-1 gap-1.5">
           {questions.map((item, i) => (
             <span
               key={item.id}
@@ -262,7 +265,7 @@ function Round({
         </div>
         <Link
           href={`/notes?id=${encodeURIComponent(notebook.id)}`}
-          aria-label="See my notes"
+          aria-label={t("See my notes")}
           className="-mr-2 flex size-11 items-center justify-center rounded-full"
         >
           <Icon name="page" />
@@ -279,23 +282,25 @@ function Round({
               <Icon name={marked.correct ? "check" : marked.skipped ? "bulb" : "cross"} size={44} />
             </span>
             <h1 className="display mt-5 text-6xl">
-              {marked.correct ? "That's right" : marked.skipped ? "Let's learn it" : "Not quite"}
+              {t(marked.correct ? "That's right" : marked.skipped ? "Let's learn it" : "Not quite")}
             </h1>
             {!marked.skipped && (
               <p className="mt-1.5 text-muted">
-                We are {Math.round((marked.correct ? marked.probability : 1 - marked.probability) * 100)}% sure
+                {t("We are {percent}% sure", {
+                  percent: Math.round((marked.correct ? marked.probability : 1 - marked.probability) * 100),
+                })}
               </p>
             )}
             {marked.correct && (
-              <p lang={language} className="mt-6 hidden text-2xl leading-snug font-semibold wide:block">
+              <p lang={languageTag(language)} className="mt-6 hidden text-2xl leading-snug font-semibold wide:block">
                 {question.question}
               </p>
             )}
             {busy === "explaining" && (
-              <p className="mt-6 animate-pulse text-xl text-muted">Working out how to explain it</p>
+              <p className="mt-6 animate-pulse text-xl text-muted">{t("Working out how to explain it")}</p>
             )}
             {marked.explanation && (
-              <p lang={language} className="rise mt-6 text-xl leading-relaxed">
+              <p lang={languageTag(language)} className="rise mt-6 text-xl leading-relaxed">
                 {marked.explanation}
               </p>
             )}
@@ -304,25 +309,25 @@ function Round({
             <dl className="mb-7 flex-1 divide-y divide-line border-t border-line">
               {!marked.skipped && (
                 <div className="py-3.5">
-                  <dt className="text-sm text-muted">You said</dt>
-                  <dd lang={language}>{marked.answer}</dd>
+                  <dt className="text-sm text-muted">{t("You said")}</dt>
+                  <dd lang={languageTag(language)}>{marked.answer}</dd>
                 </div>
               )}
               <div className="-mx-3 rounded-xl bg-linear-to-br from-gold/25 to-transparent px-3 py-3.5">
-                <dt className="text-sm text-muted">A good answer</dt>
-                <dd lang={language}>{question.model_answer}</dd>
+                <dt className="text-sm text-muted">{t("A good answer")}</dt>
+                <dd lang={languageTag(language)}>{question.model_answer}</dd>
               </div>
             </dl>
             {error && (
               <p role="alert" className="notice mb-3">
-                {error}
+                {t(error)}
               </p>
             )}
             <div className="flex gap-3">
               {marked.explanation && (
                 <button
                   type="button"
-                  aria-label="Hear it again"
+                  aria-label={t("Hear it again")}
                   className="button button-line px-4"
                   onClick={() => speak(marked.explanation!)}
                 >
@@ -330,7 +335,7 @@ function Round({
                 </button>
               )}
               <button type="button" className="button button-solid flex-1" onClick={onNext}>
-                {index + 1 === questions.length ? "See my results" : "Next question"}
+                {t(index + 1 === questions.length ? "See my results" : "Next question")}
                 <Icon name="arrow" />
               </button>
             </div>
@@ -339,14 +344,14 @@ function Round({
       ) : (
         <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6 sm:px-8 wide:grid wide:max-w-6xl wide:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] wide:items-center wide:gap-16">
           <div className="rise flex flex-1 flex-col justify-center py-6">
-            <p lang={language} className="text-muted">
+            <p lang={languageTag(language)} className="text-muted">
               {question.topic}
             </p>
-            <h1 lang={language} className="mt-2 text-[2rem] leading-[1.14] wide:text-[3.4rem]">
+            <h1 lang={languageTag(language)} className="mt-2 text-[2rem] leading-[1.14] wide:text-[3.4rem]">
               {question.question}
             </h1>
             {hint && (
-              <p lang={language} role="status" className="rise mt-5 flex gap-3 text-lg text-sandstone">
+              <p lang={languageTag(language)} role="status" className="rise mt-5 flex gap-3 text-lg text-sandstone">
                 <Icon name="bulb" />
                 {hint}
               </p>
@@ -354,10 +359,10 @@ function Round({
             <div className="mt-5 flex flex-wrap gap-2.5">
               <button type="button" className="chip" disabled={!!busy || recording} onClick={giveHint}>
                 <Icon name="bulb" size={20} />
-                {busy === "hinting" ? "Thinking of a hint" : hint ? "Hear the hint" : "Give me a hint"}
+                {t(busy === "hinting" ? "Thinking of a hint" : hint ? "Hear the hint" : "Give me a hint")}
               </button>
               <button type="button" className="chip" disabled={!!busy || recording} onClick={teachMe}>
-                I don&apos;t know
+                {t("I don't know")}
               </button>
             </div>
           </div>
@@ -365,7 +370,7 @@ function Round({
           <div className="wide:rounded-[2rem] wide:border wide:border-line wide:border-t-gold/40 wide:bg-raised/80 wide:p-10">
             {error && (
               <p role="alert" className="notice mb-4">
-                {error}
+                {t(error)}
               </p>
             )}
 
@@ -378,12 +383,12 @@ function Round({
                 }}
               >
                 <label className="block">
-                  <span className="mb-2 block text-muted">Your answer. Fix anything we misheard.</span>
+                  <span className="mb-2 block text-muted">{t("Your answer. Fix anything we misheard.")}</span>
                   <textarea
                     autoFocus
                     rows={3}
                     maxLength={2000}
-                    lang={language}
+                    lang={languageTag(language)}
                     className="field py-3.5 text-lg"
                     value={answer}
                     disabled={!!busy}
@@ -396,7 +401,7 @@ function Round({
                   className="button button-solid w-full"
                   disabled={!!busy || !answer.trim()}
                 >
-                  {busy === "marking" ? "Checking" : "Check my answer"}
+                  {t(busy === "marking" ? "Checking" : "Check my answer")}
                 </button>
                 <button
                   type="button"
@@ -408,26 +413,28 @@ function Round({
                   }}
                 >
                   <Icon name="mic" />
-                  Say it instead
+                  {t("Say it instead")}
                 </button>
               </form>
             ) : (
               <div className="flex flex-col items-center">
                 <Waveform speaking={speaking} analyser={recorder.analyser} />
                 <p role="status" className="mt-2 h-7 text-muted">
-                  {busy === "hinting"
-                    ? "Thinking of a hint"
-                    : busy
-                      ? "Writing down your answer"
-                      : recording
-                        ? "Listening. Tap to finish."
-                        : speaking
-                          ? "Listen"
-                          : "Tap the mic and answer"}
+                  {t(
+                    busy === "hinting"
+                      ? "Thinking of a hint"
+                      : busy
+                        ? "Writing down your answer"
+                        : recording
+                          ? "Listening. Tap to finish."
+                          : speaking
+                            ? "Listen"
+                            : "Tap the mic and answer",
+                  )}
                 </p>
                 <div className="mt-5 grid w-full max-w-sm grid-cols-3 items-center justify-items-center">
                   <SideButton
-                    label="Hear it"
+                    label={t("Hear it")}
                     disabled={!!busy || recording}
                     onClick={() => {
                       recorder.cancel();
@@ -438,7 +445,7 @@ function Round({
                   </SideButton>
                   <button
                     type="button"
-                    aria-label={recording ? "Finish my answer" : "Record my answer"}
+                    aria-label={t(recording ? "Finish my answer" : "Record my answer")}
                     disabled={!!busy || recorder.state === "starting"}
                     className="flex size-24 cursor-pointer items-center justify-center rounded-full bg-fg text-bg disabled:opacity-45"
                     onClick={() => {
@@ -459,7 +466,7 @@ function Round({
                     )}
                   </button>
                   <SideButton
-                    label="Type it"
+                    label={t("Type it")}
                     disabled={!!busy || recording}
                     onClick={() => {
                       recorder.cancel();

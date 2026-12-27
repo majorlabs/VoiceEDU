@@ -5,6 +5,8 @@ export type Card = {
   topics: { name: string; right: number; total: number }[];
   /** Days in a row, counting today. */
   streak: number;
+  /** The words on the card, in the language of the app. */
+  words: { headline: string[]; streak: string; count: (right: number, total: number) => string };
 };
 
 export const SITE = "voiceedu.vercel.app";
@@ -14,7 +16,7 @@ const EDGE = 84;
 const [BONE, MUTED, PALE, SANDSTONE, GOLD] = ["#f4efe4", "#a89f90", "#ebddbd", "#d2b97f", "#a98b52"];
 
 /** Draws the student's score as a picture they can post. It is made on their device and sent nowhere. */
-export async function drawCard({ title, marks, topics, streak }: Card): Promise<Blob> {
+export async function drawCard({ title, marks, topics, streak, words }: Card): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -44,19 +46,21 @@ export async function drawCard({ title, marks, topics, streak }: Card): Promise<
   [13, 24, 35, 24, 13].forEach((height, i) => fillRound(pen, EDGE + i * 15, 88, 10, height * 1.67, 5));
   write(pen, "VoiceEDU", EDGE + 92, 132, body(700, 46), BONE);
   if (streak > 0) {
-    const words = streak === 1 ? "Day 1" : `${streak} days in a row`;
     pen.font = body(600, 32);
-    const width = pen.measureText(words).width + 64;
+    const width = pen.measureText(words.streak).width + 64;
     pen.strokeStyle = GOLD;
     pen.lineWidth = 2.5;
     pen.beginPath();
     pen.roundRect(WIDTH - EDGE - width, 82, width, 66, 33);
     pen.stroke();
-    write(pen, words, WIDTH - EDGE - width + 32, 126, body(600, 32), PALE);
+    write(pen, words.streak, WIDTH - EDGE - width + 32, 126, body(600, 32), PALE);
   }
 
-  write(pen, "I explained my notes", EDGE, 290, display(88), BONE);
-  write(pen, "out loud", EDGE, 388, display(88), SANDSTONE);
+  // Both lines get the same size, small enough for the longer one.
+  pen.font = display(88);
+  const longest = Math.max(...words.headline.map((line) => pen.measureText(line).width));
+  const size = Math.floor(88 * Math.min(1, (WIDTH - 2 * EDGE) / longest));
+  words.headline.forEach((line, i) => write(pen, line, EDGE, 290 + i * 98, display(size), i ? SANDSTONE : BONE));
   write(pen, fit(pen, title, body(500, 40), WIDTH - 2 * EDGE), EDGE, 462, body(500, 40), MUTED);
 
   const right = String(marks.filter(Boolean).length);
@@ -82,7 +86,7 @@ export async function drawCard({ title, marks, topics, streak }: Card): Promise<
 
   topics.slice(0, 3).forEach(({ name, right: known, total }, i) => {
     const y = 944 + i * 62;
-    const count = `${known} of ${total}`;
+    const count = words.count(known, total);
     pen.font = body(500, 36);
     const width = pen.measureText(count).width;
     write(pen, count, WIDTH - EDGE - width, y, body(500, 36), MUTED);

@@ -11,7 +11,9 @@ import { ShareCard } from "@/components/ShareCard";
 import { Streak } from "@/components/Streak";
 import { postJson } from "@/lib/api";
 import { unlockSound } from "@/lib/player";
+import { languageTag } from "@/lib/languages";
 import { useHere } from "@/lib/useHere";
+import { useWords } from "@/lib/useWords";
 import { notebookTitle, studyFrom, type Notebook } from "@/lib/storage";
 import type { QuizResponse } from "@/lib/types";
 
@@ -22,6 +24,7 @@ export default function ResultsPage() {
 function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
   const router = useRouter();
   const here = useHere();
+  const { t, code: screenLanguage } = useWords();
   const [writing, setWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { id, topics, questions, answers, lastScore } = notebook;
@@ -38,6 +41,7 @@ function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
 
   if (!finished) return <div className="screen ink" />;
 
+  const title = notebookTitle(notebook) ?? t("New notes");
   const score = answers.filter((answer) => answer.correct).length;
   const byTopic = topics
     .map(({ name }) => ({
@@ -78,14 +82,16 @@ function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
           </header>
           <div className="grid items-end gap-8 pt-4 wide:gap-16 wide:grid-cols-2">
             <div>
-              <p lang={notebook.language} className="text-muted">
-                {notebookTitle(notebook)}
+              <p lang={languageTag(notebook.language)} className="text-muted">
+                {title}
               </p>
               <h1 className="display mt-1 text-[7rem] leading-none wide:text-[12rem]">
-                {score}
-                <span className="sr-only"> out of {questions.length} right</span>
-                <span aria-hidden className="text-gold">
-                  /{questions.length}
+                <span className="sr-only">
+                  {t("{right} of {total} right", { right: score, total: questions.length })}
+                </span>
+                <span aria-hidden>
+                  {score}
+                  <span className="text-gold">/{questions.length}</span>
                 </span>
               </h1>
               <div aria-hidden className="mt-5 flex max-w-sm gap-2">
@@ -98,23 +104,24 @@ function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
               </div>
               {lastScore !== undefined && (
                 <p className="mt-4 text-muted">
-                  Last time you got {lastScore}. {score > lastScore && "You are getting better."}
+                  {t("Last time you got {score}.", { score: lastScore })}{" "}
+                  {score > lastScore && t("You are getting better.")}
                 </p>
               )}
             </div>
             <div className="space-y-4">
               {error && (
                 <p role="alert" className="notice text-left">
-                  {error}
+                  {t(error)}
                 </p>
               )}
               <button type="button" className="button button-solid w-full" disabled={writing} onClick={quizAgain}>
-                {writing ? "Getting ready" : weakTopics.length > 0 ? "Go over what I missed" : "Go again"}
+                {t(writing ? "Getting ready" : weakTopics.length > 0 ? "Go over what I missed" : "Go again")}
                 {!writing && <Icon name="arrow" />}
               </button>
               <ShareCard
                 card={{
-                  title: notebookTitle(notebook),
+                  title,
                   marks: bands,
                   topics: byTopic.map(({ name, marks }) => ({
                     name,
@@ -132,18 +139,18 @@ function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
       <div className="screen paper">
         <div className="mx-auto grid max-w-2xl wide:max-w-6xl gap-x-14 gap-y-10 px-5 pt-9 pb-16 sm:px-8 wide:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section>
-            {byTopic.length > 0 && <h2 className="display text-3xl">What you know so far</h2>}
+            {byTopic.length > 0 && <h2 className="display text-3xl">{t("What you know so far")}</h2>}
             <ul className="mt-4 space-y-5">
               {byTopic.map(({ name, marks }) => {
                 const right = marks.filter(Boolean).length;
                 return (
                   <li key={name}>
                     <div className="flex items-baseline justify-between gap-4">
-                      <span lang={language} className="font-semibold">
+                      <span lang={languageTag(language)} className="font-semibold">
                         {name}
                       </span>
                       <span className="shrink-0 text-muted">
-                        {right} of {marks.length}
+                        {t("{right} of {total}", { right, total: marks.length })}
                       </span>
                     </div>
                     <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
@@ -158,30 +165,30 @@ function Results({ notebook, update }: { notebook: Notebook; update: Update }) {
             </ul>
             <div className="mt-8 space-y-3">
               <Link href={notesPath} className="button button-line w-full">
-                See my notes
+                {t("See my notes")}
               </Link>
               <Link href="/" className="button button-line w-full">
-                My notebooks
+                {t("My notebooks")}
               </Link>
             </div>
           </section>
 
           <section>
-            <h2 className="display text-3xl">Your answers</h2>
+            <h2 className="display text-3xl">{t("Your answers")}</h2>
             <ol className="mt-4 divide-y divide-line border-t border-line">
               {questions.map((question, i) => (
                 <li key={question.id} className="flex gap-4 py-5">
                   <span
                     role="img"
-                    aria-label={answers[i].correct ? "Right" : "Wrong"}
+                    aria-label={t(answers[i].correct ? "Right" : "Wrong")}
                     className={`flex size-9 shrink-0 items-center justify-center rounded-full ${answers[i].correct ? "medal" : "border-2 border-fg"}`}
                   >
                     <Icon name={answers[i].correct ? "check" : "cross"} size={20} />
                   </span>
-                  <div lang={language} className="min-w-0 space-y-1.5">
+                  <div lang={languageTag(language)} className="min-w-0 space-y-1.5">
                     <p className="text-lg leading-snug font-semibold">{question.question}</p>
-                    <p lang={answers[i].skipped ? "en" : undefined} className="text-muted">
-                      {answers[i].skipped ? "You did not know this one yet" : answers[i].answer}
+                    <p lang={answers[i].skipped ? languageTag(screenLanguage) : undefined} className="text-muted">
+                      {answers[i].skipped ? t("You did not know this one yet") : answers[i].answer}
                     </p>
                     {!answers[i].correct && <p>{question.model_answer}</p>}
                   </div>

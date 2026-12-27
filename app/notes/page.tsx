@@ -8,12 +8,13 @@ import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { NotebookScreen, type Update } from "@/components/NotebookScreen";
 import { ApiError, callApi, postJson } from "@/lib/api";
-import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { LANGUAGES, languageTag, type LanguageCode } from "@/lib/languages";
 import { unlockSound } from "@/lib/player";
 import { loadPhoto, removePhoto } from "@/lib/photoStore";
 import { sampleCredit } from "@/lib/samples";
 import { removeNotebook, studyFrom, type Notebook } from "@/lib/storage";
 import { useHere } from "@/lib/useHere";
+import { useWords } from "@/lib/useWords";
 import type {
   BackupReadResponse,
   ParseStatusResponse,
@@ -53,6 +54,7 @@ export default function NotesPage() {
 }
 
 function Reading({ notebook, update }: Props) {
+  const { t } = useWords();
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [second, setSecond] = useState(false);
@@ -107,7 +109,7 @@ function Reading({ notebook, update }: Props) {
       <main className="relative m-auto w-full max-w-sm pb-12 text-center">
         <div className="relative mx-auto w-fit overflow-hidden rounded-lg">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device */}
-          <img src={notebook.thumbnail} alt="Your notes" className="max-h-[46dvh] [filter:brightness(.4)_sepia(.3)]" />
+          <img src={notebook.thumbnail} alt={t("Your notes")} className="max-h-[46dvh] [filter:brightness(.4)_sepia(.3)]" />
           {!error && (
             // eslint-disable-next-line @next/next/no-img-element -- the lit copy, uncovered as the light passes
             <img src={notebook.thumbnail} alt="" className="uncover absolute inset-0 size-full [filter:sepia(.18)]" />
@@ -122,12 +124,12 @@ function Reading({ notebook, update }: Props) {
         </div>
         {error ? (
           <div className="mt-7 space-y-3">
-            <h1 className="display text-4xl">We could not read this page</h1>
+            <h1 className="display text-4xl">{t("We could not read this page")}</h1>
             <p role="alert" className="text-muted">
-              {error}
+              {t(error)}
             </p>
             <button type="button" className="button button-solid w-full" disabled={second} onClick={trySecondReader}>
-              {second ? "Reading it another way" : "Try the backup reader"}
+              {t(second ? "Reading it another way" : "Try the backup reader")}
             </button>
             <button
               type="button"
@@ -138,7 +140,7 @@ function Reading({ notebook, update }: Props) {
                 setAttempt((count) => count + 1);
               }}
             >
-              Check again
+              {t("Check again")}
             </button>
             <button
               type="button"
@@ -146,16 +148,16 @@ function Reading({ notebook, update }: Props) {
               disabled={second}
               onClick={() => update({ text: "" })}
             >
-              Type my notes
+              {t("Type my notes")}
             </button>
             <Link href="/" className="button button-line w-full">
-              Use another photo
+              {t("Use another photo")}
             </Link>
           </div>
         ) : (
           <div role="status" className="mt-7">
-            <h1 className="display text-4xl">Reading your notes</h1>
-            <p className="mt-2 text-muted">This can take up to a minute.</p>
+            <h1 className="display text-4xl">{t("Reading your notes")}</h1>
+            <p className="mt-2 text-muted">{t("This can take up to a minute.")}</p>
           </div>
         )}
       </main>
@@ -164,6 +166,7 @@ function Reading({ notebook, update }: Props) {
 }
 
 function Checking({ notebook, update }: Props) {
+  const { t } = useWords();
   const router = useRouter();
   const here = useHere();
   const [working, setWorking] = useState<string | null>(null);
@@ -218,7 +221,7 @@ function Checking({ notebook, update }: Props) {
   };
 
   const readPhotoAgain = () => {
-    if (text && !window.confirm("Read the photo again? This replaces the words on this page.")) return;
+    if (text && !window.confirm(t("Read the photo again? This replaces the words on this page."))) return;
     run("Reading it another way", async () => {
       update({ text: await readAgain(notebook), topics: [], translated: undefined, partial: undefined });
     });
@@ -234,22 +237,22 @@ function Checking({ notebook, update }: Props) {
             type="button"
             className="min-h-11 cursor-pointer px-2 font-medium text-muted underline underline-offset-4 hover:text-fg"
             onClick={() => {
-              if (!window.confirm("Remove these notes and their scores from this device?")) return;
+              if (!window.confirm(t("Remove these notes and their scores from this device?"))) return;
               removeNotebook(id);
               removePhoto(id);
               router.push("/");
             }}
           >
-            Remove
+            {t("Remove")}
           </button>
         </header>
 
         <main className="grid items-start gap-x-14 gap-y-8 wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section>
-            <h1 className="display text-[2.6rem] leading-tight wide:text-5xl">Check your notes</h1>
-            <p className="mt-1.5 text-muted">Tap any word that looks wrong and fix it.</p>
+            <h1 className="display text-[2.6rem] leading-tight wide:text-5xl">{t("Check your notes")}</h1>
+            <p className="mt-1.5 text-muted">{t("Tap any word that looks wrong and fix it.")}</p>
             <label className="mt-5 flex min-h-14 items-center gap-3 rounded-full border border-line bg-raised pr-2 pl-5 has-focus-visible:outline-3 has-focus-visible:outline-fg">
-              <span className="shrink-0 text-muted">Talk to me in</span>
+              <span className="shrink-0 text-muted">{t("Talk to me in")}</span>
               <select
                 className="min-h-11 min-w-0 flex-1 cursor-pointer rounded-full bg-transparent text-right font-semibold outline-none"
                 value={talkIn ?? language}
@@ -266,15 +269,17 @@ function Checking({ notebook, update }: Props) {
                 ))}
               </select>
             </label>
-            {text === "" && <p className="notice mt-4">Type your notes here, or go back and use another photo.</p>}
+            {text === "" && (
+              <p className="notice mt-4">{t("Type your notes here, or go back and use another photo.")}</p>
+            )}
             {notebook.partial && (
               <p className="notice mt-4">
-                We read only part of this page. Add what is missing, or try the backup reader below.
+                {t("We read only part of this page. Add what is missing, or try the backup reader below.")}
               </p>
             )}
             <textarea
-              aria-label="Text from your notes"
-              lang={language}
+              aria-label={t("Text from your notes")}
+              lang={languageTag(language)}
               className="ruled mt-5 block field-sizing-content max-h-[56dvh] wide:max-h-[60dvh] min-h-64 w-full rounded-md pr-4 pl-14 text-[1.0625rem]"
               value={text ?? ""}
               disabled={!!working}
@@ -286,7 +291,7 @@ function Checking({ notebook, update }: Props) {
               disabled={!!working}
               onClick={readPhotoAgain}
             >
-              Lots of wrong words? Try the backup reader
+              {t("Lots of wrong words? Try the backup reader")}
             </button>
             {credit && (
               <p className="text-sm text-muted">
@@ -304,9 +309,9 @@ function Checking({ notebook, update }: Props) {
 
           <aside className="wide:sticky wide:top-6">
             <section ref={topicList} aria-live="polite" className={found ? "scroll-mt-6" : "hidden wide:block"}>
-              <h2 className="display text-3xl wide:mt-2.5">{found ? "What you will go over" : "Your page"}</h2>
+              <h2 className="display text-3xl wide:mt-2.5">{t(found ? "What you will go over" : "Your page")}</h2>
               {found ? (
-                <ul lang={topicLanguage} className="mt-4 wide:max-h-[60dvh] wide:overflow-y-auto">
+                <ul lang={languageTag(topicLanguage)} className="mt-4 wide:max-h-[60dvh] wide:overflow-y-auto">
                   {topics.map((topic, i) => (
                     <li key={topic.name}>
                       <div className="hairline" style={{ animationDelay: `${i * 90}ms` }} />
@@ -321,7 +326,7 @@ function Checking({ notebook, update }: Props) {
                 // eslint-disable-next-line @next/next/no-img-element -- a small picture kept on this device
                 <img
                   src={notebook.thumbnail}
-                  alt="Photo of your notes"
+                  alt={t("Photo of your notes")}
                   className="mt-4 max-h-[54dvh] rounded-2xl border border-line sepia-[.18]"
                 />
               )}
@@ -331,7 +336,7 @@ function Checking({ notebook, update }: Props) {
               <div className="mx-auto max-w-2xl space-y-3 px-5 sm:px-8 wide:max-w-none wide:px-0">
                 {error && (
                   <p role="alert" className="notice">
-                    {error}
+                    {t(error)}
                   </p>
                 )}
                 <button
@@ -340,7 +345,7 @@ function Checking({ notebook, update }: Props) {
                   disabled={!!working || !text?.trim()}
                   onClick={found ? startQuiz : findTopics}
                 >
-                  {working ?? (unfinished ? "Keep going" : found ? "Start learning" : "Looks right")}
+                  {t(working ?? (unfinished ? "Keep going" : found ? "Start learning" : "Looks right"))}
                   {!working && <Icon name="arrow" />}
                 </button>
               </div>

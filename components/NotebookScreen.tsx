@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { loadNotebooks, saveNotebook, type Notebook } from "@/lib/storage";
+import { useWords } from "@/lib/useWords";
 import { Logo } from "./Logo";
 
 /** Changes the notebook. False means the browser could not save it. */
@@ -24,6 +25,7 @@ function Show({ notebook, update, render }: { notebook: Notebook; update: Update
 }
 
 function Open({ children }: { children: Render }) {
+  const { t } = useWords();
   const id = useSearchParams().get("id");
   const [notebook, setNotebook] = useState<Notebook | null | undefined>(undefined);
 
@@ -62,9 +64,9 @@ function Open({ children }: { children: Render }) {
           <Logo />
         </header>
         <main className="m-auto max-w-sm space-y-6 text-center">
-          <h1 className="text-4xl">These notes are not on this device</h1>
+          <h1 className="display text-4xl">{t("These notes are not on this device")}</h1>
           <Link href="/" className="button button-solid">
-            Go to my notebooks
+            {t("Go to my notebooks")}
           </Link>
         </main>
       </div>
@@ -75,7 +77,9 @@ function Open({ children }: { children: Render }) {
       <Show notebook={notebook} update={update} render={children} />
       {full && (
         <p role="alert" className="ink notice fixed inset-x-4 top-4 z-10 mx-auto max-w-md bg-bg text-fg">
-          Your browser has no room left, so your progress is not being saved. Remove an old notebook to make room.
+          {t(
+            "Your browser has no room left, so your progress is not being saved. Remove an old notebook to make room.",
+          )}
         </p>
       )}
     </>
