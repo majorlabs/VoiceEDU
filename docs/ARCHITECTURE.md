@@ -7,7 +7,7 @@
 | App | Next.js, App Router, TypeScript, Tailwind CSS, phone first | One repo for pages and API routes |
 | Hosting | Vercel | Live link from day one; the key stays in an environment variable |
 | Sarvam calls | The `sarvamai` npm package, or `fetch` to the REST API, only inside API routes | The key never reaches the browser |
-| Recording | Browser MediaRecorder, WebM audio, 30 seconds max | Saaras REST takes up to 30 seconds per clip |
+| Recording | Browser MediaRecorder, WebM audio, 28 seconds max | Saaras REST takes clips shorter than 30 seconds |
 | Storage | Browser localStorage | No database or sign in to build; caches parsed notes and audio so replays cost no credits |
 | Sample data | Two real pages of handwritten notes in `public/samples` (English and Hindi), with the text Document AI read from them in `lib/samples.ts`. Other languages start from the English page, translated by Mayura | Anyone can try a quiz in one minute |
 
@@ -122,7 +122,7 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 
 * Product: Saaras, model `saaras:v4`.
 * Call: `POST /speech-to-text` with the WebM clip, `model`, `language_code` (or auto detect) and `mode` set to `transcribe`.
-* Limit: 30 seconds per REST call.
+* Limit: a clip must be shorter than 30 seconds. One of exactly 30 seconds is refused, so the recorder stops at 28.
 * Returns: the transcript, shown to the student before marking.
 * Safari on iPhone may record MP4 audio instead of WebM. Saaras accepts both.
 
@@ -203,10 +203,12 @@ Photo
 | Parse misreads the photo | Edit box shows the text before the quiz; Try the backup reader sends the photo to a Token Factory vision model |
 | Parse is slow | Parse right after upload and show Reading your notes; cache the result |
 | Saaras mishears an answer | Show the transcript with Try again; Type my answer is on every question |
-| Answer longer than 30 seconds | The recorder stops at 30 seconds and tells the student |
+| Answer longer than 30 seconds | The recorder counts down and stops at 28 seconds, then shows what it heard |
 | 105B returns broken JSON | Strict `json_schema` output on one line, stopped at the first blank line; on a failure, ask again up to five times in all, then show a friendly error |
-| Credits run out (HTTP 402) | Show a clear message; do not retry. Cached notes and audio still replay |
-| Rate limit (HTTP 429) | Wait and retry up to three times, then show a friendly message |
+| Credits run out (HTTP 402), or a budget is spent (HTTP 429 with `seat_budget_exhausted_error`) | Show a clear message; do not retry. Cached notes and audio still replay |
+| Rate limit (HTTP 429), or a short problem at Sarvam (HTTP 500, 502 or 503) | Wait and retry up to three times, then show a friendly message |
+| Sarvam refuses the photo or the recording (HTTP 400, 404 or 422) | Do not retry. Say what to do next: take a brighter photo, answer again or type the answer |
+| The key is wrong (HTTP 401 or 403) | Do not retry. Say that the key needs a check |
 | One visitor makes too many calls | `proxy.ts` stops them after 1500 calls in 10 minutes, which leaves room for a class on one school network. The count is kept in server memory, so it slows misuse but is not exact |
 | No microphone permission | Switch that question to Type my answer |
 
@@ -215,4 +217,4 @@ Photo
 * Read `SARVAM_API_KEY` from `process.env` only. Never send it to the browser.
 * Call the real Sarvam API. No mock replies in the shipped app.
 * Return small, typed JSON to the page.
-* Log errors on the server without the key or the student's notes.
+* Log errors on the server with the route, the status, Sarvam's error code and the request ID. Never log the key, the student's notes or Sarvam's message, which can repeat them.
