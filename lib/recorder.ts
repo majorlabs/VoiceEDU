@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const MAX_SECONDS = 30;
+// Sarvam refuses a clip of 30 seconds. A slow phone can stop a second late, so this leaves room.
+const MAX_SECONDS = 28;
 
-/** Records one answer. Stops by itself just before the 30 second limit. */
+/** Records one answer. Stops by itself before the 30 second limit. */
 export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message: string) => void) {
   const [state, setState] = useState<"idle" | "starting" | "recording">("idle");
   const [secondsLeft, setSecondsLeft] = useState(MAX_SECONDS);
@@ -37,7 +38,7 @@ export function useRecorder(onRecorded: (clip: Blob) => void, onError: (message:
     const timer = setInterval(() => {
       const elapsed = Date.now() - startedAt;
       setSecondsLeft(Math.max(0, Math.ceil(MAX_SECONDS - elapsed / 1000)));
-      if (elapsed >= MAX_SECONDS * 1000 - 500) stop();
+      if (elapsed >= MAX_SECONDS * 1000) stop();
     }, 200);
     return () => clearInterval(timer);
   }, [state, stop]);
