@@ -77,6 +77,7 @@ A code review also found 11 places to improve. Each one was fixed and then teste
 | Yes or no questions | 0 in 80 questions |
 | Share card | Made after a full English lesson, with one spoken answer, and a full Hindi lesson, using real calls. It takes about a quarter of a second, in a browser sized like a phone and like a computer. Long names in English and Tamil are shortened to fit, and axe found no problems |
 | A lesson on a computer screen, 26 December | Real calls and no errors. A handwritten page was read twice, once by Document AI and once by the backup reader, and its topics came back in Hindi. In English, an answer in a computer voice was heard and marked, and the mistake was explained out loud. Hint, I don't know and Go over what I missed also worked |
+| The whole app in 11 languages, 26 December | Every screen was opened in each language, sized like a phone and like a computer, plus the right and wrong screens and the share card on a phone, using a saved lesson. No English was left over and nothing ran off the screen. Then two full lessons with real calls: the Hindi sample in Hindi, and a page of English notes learned in Tamil. axe found no problems on their screens |
 
 ## Next tests
 

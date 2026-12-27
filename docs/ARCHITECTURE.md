@@ -34,13 +34,15 @@ lib/
   sarvam.ts              One client, reads SARVAM_API_KEY from the environment
   prompts/               One prompt file per 105B task, each with a fixed JSON schema
   languages.ts           Language list and codes
+  useWords.ts            The words on screen, in the language the student picked
+  words/                 One list of screen words for each language
   storage.ts             localStorage helpers for notes sets and scores
   streak.ts              The days the student learned
   shareCard.ts           Draws the score as a picture, on the device
   photoStore.ts          Keeps the full photo on the device for the backup reader
   samples.ts             The sample notebooks
 components/
-  Streak.tsx, ShareCard.tsx, NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, Logo.tsx, Icon.tsx
+  Streak.tsx, ShareCard.tsx, NotebookScreen.tsx, Dust.tsx, Waveform.tsx, NotesPicture.tsx, ScreenLanguage.tsx, Logo.tsx, Icon.tsx
 ```
 
 ## Screen sizes
@@ -165,7 +167,16 @@ Sarvam 105B takes no language code. Tell it the target language in the prompt.
 * Product: Mayura, model `mayura:v1`.
 * Translate: `POST /translate` with `input`, `source_language_code` (or `auto`), `target_language_code`, `model`.
 * Mayura takes 1,000 characters at a time and drops line breaks, so the route sends one line at a time, two calls at once.
-* The notes are translated once and kept in the notebook. Sarvam 105B then writes the questions straight in the chosen language. Screen text stays in English.
+* The notes are translated once and kept in the notebook. Sarvam 105B then writes the questions straight in the chosen language. Buttons, menus and messages have their own lists, see below.
+
+### 9. The words on screen: `lib/useWords.ts`
+
+* Every button, menu and message is written in English in the code. `t("Next question")` finds the same words in `lib/words`, which has one list for each of the other ten languages.
+* The globe on the home screen picks the language. The choice is kept on the device, and only that one list is downloaded.
+* Server routes send errors in English, and the screen puts them into the chosen language.
+* When the app is not in English, a new photo starts with **Talk to me in** set to the app language. The student can change it.
+* Sarvam 105B wrote the first version of the lists, with a fixed set of words for each language. We then went through every line and corrected the wording.
+* To add new words, write them in `t()` and add the same English line to all ten lists.
 
 ## Data flow
 

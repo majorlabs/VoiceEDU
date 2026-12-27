@@ -61,6 +61,8 @@ A good tutor knows this. They ask, they listen, and they explain it another way 
 
 English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Punjabi, Tamil, Telugu and Odia.
 
+Tap the globe at the top and the whole app changes to your language: every button, menu and message, and the picture you share.
+
 Your notes can be in one language and your tutor in another. Pick the one you think in under **Talk to me in**, and VoiceEDU asks, listens and explains in that language.
 
 ## Powered by Sarvam AI
@@ -153,7 +155,8 @@ To put your own copy online, import the repo into [Vercel](https://vercel.com/ne
 
 ## What comes next
 
-* **Buttons and menus in all 11 languages**
+* **Real students**, learning out loud in their own voice
+* **A speaker of each language**, reading every screen with us
 
 ## Sample notes
 
