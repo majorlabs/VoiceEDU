@@ -173,6 +173,6 @@ The English photo is from [GNHK: A Dataset for English Handwriting in the Wild](
 
 **Learn out loud.**
 
-Built by Regal · [@Datweb3guy](https://x.com/Datweb3guy)
+Built by [Datwebguy](https://github.com/Datwebguy) · [@Datweb3guy](https://x.com/Datweb3guy)
 
 </div>
