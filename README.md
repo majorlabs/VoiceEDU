@@ -24,9 +24,9 @@ A good tutor knows this. They ask, they listen, and they explain it another way 
 ## See it
 
 <div align="center">
-<a href="docs/video/VoiceEDU%20demo.mp4"><img src="docs/images/demo.jpg" alt="Watch the one minute demo video of VoiceEDU" width="860"></a>
+<a href="https://youtu.be/EN7vDSRFcp4"><img src="docs/images/demo.jpg" alt="Watch the VoiceEDU demo video on YouTube" width="860"></a>
 
-**[Watch the one minute demo](docs/video/VoiceEDU%20demo.mp4)**
+**[Watch the demo on YouTube](https://youtu.be/EN7vDSRFcp4)** or see the [one minute version](docs/video/VoiceEDU%20demo.mp4)
 
 <br>
 
